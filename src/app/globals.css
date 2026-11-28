@@ -1,602 +1,3067 @@
 /* src/app/globals.css */
 @import "tailwindcss";
-@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Danfo&display=swap");
-
-/* Open Sauce Font - Fallback to system fonts */
-@font-face {
-  font-family: "Open Sauce";
-  src: local("Arial"), local("Helvetica"), local("sans-serif");
-  font-weight: normal;
-  font-style: normal;
-}
 
 :root {
-  --background: #000000;
-  --foreground: #ffffff;
-  --accent: #888888;
-  --text-primary: #ffffff;
-  --text-secondary: #888888;
+  /* Blue line-art system — see .claude/skills/doodle-design.
+     Positive (paper, blue ink) is the default; Negative (blue paper, white ink) applies via
+     data-theme="negative". Only two colours: everything else is a tint of the ink on the paper. */
+  --blue: #1e1299;
+  --paper: #fbfbf8;
+  --background: var(--paper);
+  --foreground: var(--blue);
+  --ink: var(--blue);
+  --muted: #646a78;
+  --tint-1: color-mix(in srgb, var(--ink) 6%, var(--background));
+  --tint-2: color-mix(in srgb, var(--ink) 14%, var(--background));
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --scratch: url(#doodle-scratch); /* marker fill for solid doodle areas (DoodleDefs) */
+  --lamp: var(--background); /* lamps are unlit paper in positive mode... */
+
+  /* Festival scene fills: line art, so areas are paper or a tint of the ink */
+  --land: var(--background);
+  --land-edge: var(--tint-2);
+  --park: var(--tint-1);
+  --wall: var(--background);
+  --mauve: var(--tint-1);
+
+  /* used by the theme toggle */
+  --text-primary: var(--foreground);
+}
+
+:root[data-theme="negative"] {
+  --background: var(--blue);
+  --foreground: var(--paper);
+  --ink: var(--paper);
+  --muted: color-mix(in srgb, var(--paper) 72%, var(--blue));
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color-scheme: dark;
+  --lamp: #ffd23f; /* ...and glow yellow at night: the only third colour, negative mode only */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #000000;
-    --foreground: #ffffff;
-  }
+  --font-sans: var(--font-inter-tight), Arial, sans-serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: "Open Sauce", Arial, Helvetica, sans-serif;
-  cursor: none; /* Hide default cursor */
+  font-family: var(--font-inter-tight), Arial, sans-serif;
   overflow-x: hidden;
   scroll-behavior: smooth;
 }
 
-/* Custom Font Classes */
-.font-danfo {
-  font-family: "Danfo", serif;
-}
-
-.font-bebas {
-  font-family: var(--font-bebas-neue), "Bebas Neue", sans-serif;
-}
-
-.font-opensauce {
-  font-family: "Open Sauce", Arial, Helvetica, sans-serif;
-}
-
-/* Custom Cursor */
-.custom-cursor {
+/* film grain over the whole page (static, so it costs nothing while scrolling) */
+body::after {
+  content: "";
   position: fixed;
-  width: 20px;
-  height: 20px;
-  background: #ffffff;
-  border-radius: 50%;
-  pointer-events: none;
+  inset: 0;
   z-index: 9999;
-  transition: transform 0.1s ease;
-  mix-blend-mode: difference;
-}
-
-.custom-cursor.hover {
-  transform: scale(2);
-  background: #ffffff;
-}
-
-.custom-cursor.click {
-  transform: scale(0.5);
-}
-
-/* Cursor trail effect */
-.cursor-trail {
-  position: fixed;
-  width: 8px;
-  height: 8px;
-  background: rgba(255, 255, 255, 0.5);
-  border-radius: 50%;
   pointer-events: none;
-  z-index: 9998;
-  transition: all 0.3s ease;
+  background-image: var(--grain);
+  opacity: 0.07;
 }
 
-/* Show default cursor on mobile */
-@media (max-width: 768px) {
-  body {
-    cursor: auto;
+/* hand-drawn marker wobble for doodle SVGs (filter defined in DoodleDefs) */
+.doodle {
+  filter: url(#doodle-rough);
+}
+
+/* Masthead: three small columns (name, section index, local time), like a printed header */
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 1rem;
+  padding: 0.9rem max(1.5rem, calc((100% - 80rem) / 2 + 1.5rem));
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.25;
+  background: var(--background);
+  transition: translate 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* tucked away while scrolling down (HeaderAutoHide); back on scroll up or keyboard focus */
+.site-header.is-hidden:not(:focus-within) {
+  translate: 0 -100%;
+}
+
+.site-header__name span {
+  display: block;
+  color: var(--muted);
+}
+
+.site-header__links {
+  justify-self: center;
+}
+
+.site-header a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.site-header__right {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.site-header__clock {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.site-header__dot {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-left: 0.2rem;
+  vertical-align: 0.05em;
+  background: var(--ink);
+  border-radius: 50%;
+}
+
+.site-header .theme-toggle {
+  width: 2rem;
+  height: 2rem;
+}
+
+@media (max-width: 640px) {
+  .site-header {
+    grid-template-columns: 1fr auto;
   }
-  .custom-cursor,
-  .cursor-trail {
+
+  .site-header__links {
     display: none;
   }
 }
 
-/* Typography */
-.text-hero {
-  font-size: clamp(4rem, 12vw, 12rem);
-  line-height: 0.9;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-}
-
-.text-large {
-  font-size: clamp(2rem, 6vw, 4rem);
-  line-height: 1.1;
-  font-weight: 400;
-}
-
-/* Parallax Container */
-.parallax-container {
+/* Hero: the record's sleeve (HeroSection). The back of the sleeve as one tidy column on the left,
+   the cover art on the right. */
+.hero {
+  --hero-gutter: max(1.5rem, calc((100% - 80rem) / 2 + 1.5rem));
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 6rem var(--hero-gutter) 3rem;
+  /* clipped at the sides only: the record rolls on down past the hero's bottom edge */
+  overflow-x: clip;
+}
+
+.hero__mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+.hero__line {
+  display: block;
+}
+
+.hero__meta,
+.hero__small {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.hero__meta .hero__mask:first-child {
+  color: var(--muted);
+}
+
+/* the album title, the biggest thing on the sleeve */
+.hero__title {
+  margin-top: 1.4rem;
+  font-size: clamp(3.5rem, 8.2vw, 8.4rem);
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+.hero__role {
+  max-width: 36rem;
+  margin-top: 1.8rem;
+  font-size: clamp(1.25rem, 2vw, 1.95rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.hero__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 2.5rem;
+  max-width: 40rem;
+  margin-top: 2.4rem;
+  padding-top: 1.3rem;
+  border-top: 2px solid var(--ink);
+}
+
+.hero__now {
+  font-size: clamp(0.95rem, 1.25vw, 1.15rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.hero__years {
+  display: flex;
+  margin-bottom: 0.6rem;
+}
+
+.hero__year {
+  display: grid;
+  place-items: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  margin-right: -0.4rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: var(--background);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+/* the cover art; the record peeks out of the sleeve behind it */
+.hero__sleeve-wrap {
+  position: relative;
+  z-index: 2;
+  justify-self: center;
+  width: min(100%, 31rem, 62vh);
+  aspect-ratio: 1;
+  margin-right: 14%;
+  pointer-events: none;
+}
+
+.hero__vinyl {
+  position: absolute;
+  top: 3%;
+  left: 18%;
+  display: grid;
+  place-items: center;
+  width: 94%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, #14104a 0 2px, #241d78 2px 4px);
+  box-shadow: 0 10px 30px rgb(20 16 74 / 0.35);
+}
+
+.hero__vinyl-label {
+  display: grid;
+  place-items: center;
+  width: 30%;
+  aspect-ratio: 1;
+  font-size: clamp(0.9rem, 1.6vw, 1.4rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #1e1299;
+  background: #dcd8ec;
+  border-radius: 50%;
+}
+
+.hero__sleeve {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 4.5%;
+  background: var(--background);
+  border: 3px solid var(--ink);
+  box-shadow: 12px 12px 0 var(--tint-2);
+}
+
+.hero__sleeve-top,
+.hero__sleeve-bottom {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hero__sun {
+  width: 70%;
+  height: auto;
+  margin: 3% auto 0;
+}
+
+.hero__sea {
+  width: 100%;
+  height: 13%;
+  margin-top: auto;
+  margin-bottom: 4%;
+}
+
+/* a round sticker on the shrink-wrap */
+.hero__sticker {
+  position: absolute;
+  top: 12%;
+  right: -7%;
+  display: grid;
+  place-items: center;
+  width: 27%;
+  aspect-ratio: 1;
+  font-size: clamp(0.55rem, 0.9vw, 0.78rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--background);
+  background: var(--ink);
+  border: 3px solid var(--background);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--ink);
+  rotate: 12deg;
+}
+
+/* a phone: the words first, then the sleeve with the record peeking from its side */
+@media (max-width: 899px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding-top: 6rem;
+  }
+
+  .hero__title {
+    font-size: clamp(3.2rem, 16vw, 5rem);
+  }
+
+  .hero__sleeve-wrap {
+    justify-self: start;
+    width: min(76vw, 22rem);
+    margin: 0 0 1rem;
+  }
+}
+
+/* Stack: a printed index of tools by group, with how many projects each shipped in (StackSection) */
+.stack {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 7rem 1.5rem 8rem;
+}
+
+.stack__head {
+  display: grid;
+  gap: 1rem 1.5rem;
+  margin-bottom: 3.5rem;
+}
+
+@media (min-width: 900px) {
+  .stack__head {
+    grid-template-columns: 1fr 2fr 1fr;
+    align-items: end;
+  }
+}
+
+.stack__kicker,
+.stack__group-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.stack__title {
+  font-size: clamp(2.6rem, 5vw, 4.5rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+}
+
+.stack__intro {
+  max-width: 24rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.stack__rule {
+  height: 2px;
+  background: var(--ink);
+  transform-origin: 0 50%;
+}
+
+.stack__groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.4rem 1.5rem;
+  padding-top: 1.4rem;
+}
+
+@media (min-width: 900px) {
+  .stack__groups {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.stack__group ul {
+  display: grid;
+  gap: 0.15rem;
+  margin-top: 0.9rem;
+}
+
+.stack__tool {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.1rem 0;
+  font-size: clamp(1.15rem, 1.6vw, 1.45rem);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  text-align: left;
+  color: var(--foreground);
+  transition: opacity 0.25s cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+/* while one tool is pointed at, the rest step back */
+.stack__groups:has(.stack__tool:hover, .stack__tool:focus-visible) .stack__tool:not(:hover, :focus-visible) {
+  opacity: 0.35;
+}
+
+.stack__tool:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.stack__icon {
+  flex: none;
+  align-self: center;
+  width: 0.75em;
+  height: 0.75em;
+  opacity: 0.55;
+}
+
+.stack__count {
+  font-size: 0.55em;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.stack__inline {
+  margin: 0.2rem 0 0.5rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+@media (min-width: 900px) {
+  .stack__inline {
+    display: none;
+  }
+}
+
+.stack__caption {
+  min-height: 3rem;
+  margin-top: 3rem;
+  padding-top: 1rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+@media (max-width: 899px) {
+  .stack__caption {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stack__tool {
+    transition: none;
+  }
+}
+
+/* The studio (studio/shop/Shop.tsx): the record shop in first person, filling the screen below the header;
+   the shared game UI (HUD, title, dialog, list) keeps its city-* class names from the first edition. */
+.map-game {
+  height: 100vh;
+  height: 100svh;
+  padding-top: 4.4rem; /* the fixed header */
   overflow: hidden;
 }
 
-.parallax-bg {
-  position: absolute;
-  top: 0;
-  left: 0;
+.city {
+  position: relative;
   width: 100%;
   height: 100%;
-  transform: translateZ(0);
-  will-change: transform;
-}
-
-/* Project Grid with Parallax */
-.projects-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 8rem;
-  padding: 4rem 0;
-}
-
-.project-item {
-  position: relative;
-  cursor: none;
-  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  will-change: transform, opacity;
-  min-height: 60vh;
-  display: flex;
-  align-items: center;
-  transform: translateX(0);
-  opacity: 1;
-}
-
-.project-item:nth-child(odd) {
-  justify-content: flex-start;
-}
-
-.project-item:nth-child(even) {
-  justify-content: flex-end;
-}
-
-.project-link {
-  display: block;
-  text-decoration: none;
-  color: inherit;
-  position: relative;
   overflow: hidden;
-  width: 100%;
-  max-width: 80%;
+  background: #5c6278; /* while the scene loads (the shop sets its own) */
+  border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
 }
 
-.project-category {
-  font-size: 0.875rem;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  color: var(--text-secondary);
-  margin-bottom: 2rem;
-  transition: color 0.3s ease;
-  font-weight: 300;
-}
-
-.project-link:hover .project-category {
-  color: var(--text-primary);
-}
-
-.project-title {
-  font-size: clamp(3rem, 8vw, 8rem);
-  font-weight: 400;
-  color: var(--text-primary);
-  line-height: 0.9;
-  letter-spacing: -0.02em;
-  transition: all 0.3s ease;
-  position: relative;
-}
-
-.project-title::before {
-  content: "";
+.city__loading {
   position: absolute;
-  top: -2rem;
-  left: 0;
-  width: 100%;
-  height: 1px;
-  background: var(--text-secondary);
-  opacity: 0.3;
-}
-
-.project-title::after {
-  content: "";
-  position: absolute;
-  bottom: -2rem;
-  left: 0;
-  width: 100%;
-  height: 1px;
-  background: var(--text-secondary);
-  opacity: 0.3;
-}
-
-.project-link:hover .project-title {
-  color: #ff6b35;
-  transform: scale(1.02);
-  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-
-.project-visit {
-  font-size: 0.875rem;
-  color: var(--text-secondary);
-  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  position: relative;
-  margin-top: 1rem;
-  opacity: 0;
-  transform: translateX(-20px);
-}
-
-.project-link:hover .project-visit {
-  color: var(--text-primary);
-  opacity: 1;
-  transform: translateX(0);
-}
-
-/* Side parallax effect */
-.project-item.from-left {
-  transform: translateX(-100%);
-  opacity: 0;
-}
-
-.project-item.from-right {
-  transform: translateX(100%);
-  opacity: 0;
-}
-
-.project-item.visible {
-  transform: translateX(0);
-  opacity: 1;
-}
-
-/* Project specific colors */
-.project-item:nth-child(1) .project-title {
-  color: #ff6b35;
-}
-
-.project-item:nth-child(2) .project-title {
-  color: #888888;
-}
-
-.project-item:nth-child(3) .project-title {
-  color: #ff6b35;
-}
-
-.project-item:nth-child(4) .project-title {
-  color: #888888;
-}
-
-.project-item:nth-child(5) .project-title {
-  color: #ff6b35;
-}
-
-/* About Section Improvements */
-.about-section {
-  position: relative;
-  padding: 8rem 0;
-}
-
-.about-content {
+  inset: 0;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4rem;
-  align-items: center;
+  place-items: center;
+  font-weight: 600;
+  color: #fbfbf8;
 }
 
-.about-text {
-  font-size: 1.125rem;
-  line-height: 1.6;
-  color: var(--text-secondary);
-}
-
-.about-highlight {
-  color: var(--text-primary);
-  font-weight: 500;
-}
-
-/* Animations */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fadeInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes fadeInRight {
-  from {
-    opacity: 0;
-    transform: translateX(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes scaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes slideInFromBottom {
-  from {
-    opacity: 0;
-    transform: translateY(50px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
-}
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-/* Animation Classes */
-.animate-fade-in-up {
-  animation: fadeInUp 0.8s ease-out;
-}
-
-.animate-fade-in-left {
-  animation: fadeInLeft 0.8s ease-out;
-}
-
-.animate-fade-in-right {
-  animation: fadeInRight 0.8s ease-out;
-}
-
-.animate-scale-in {
-  animation: scaleIn 0.6s ease-out;
-}
-
-.animate-slide-in-bottom {
-  animation: slideInFromBottom 0.8s ease-out;
-}
-
-.animate-pulse-slow {
-  animation: pulse 2s infinite;
-}
-
-.animate-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-/* Stagger animations for children */
-.stagger-children > * {
-  opacity: 0;
-  animation: fadeInUp 0.6s ease-out forwards;
-}
-
-.stagger-children > *:nth-child(1) {
-  animation-delay: 0.1s;
-}
-.stagger-children > *:nth-child(2) {
-  animation-delay: 0.2s;
-}
-.stagger-children > *:nth-child(3) {
-  animation-delay: 0.3s;
-}
-.stagger-children > *:nth-child(4) {
-  animation-delay: 0.4s;
-}
-.stagger-children > *:nth-child(5) {
-  animation-delay: 0.5s;
-}
-
-/* Scroll indicator */
-.scroll-indicator {
+.city-hud {
   position: absolute;
-  bottom: 2rem;
-  left: 50%;
-  transform: translateX(-50%);
+  top: 1rem;
+  left: 1rem;
+  max-width: calc(100% - 2rem);
+  padding: 0.7rem 0.9rem 0.8rem;
+  color: var(--ink);
+  background: var(--background);
+  border: 2px solid var(--ink);
+  pointer-events: none;
+}
+
+.city-hud__kicker {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.city-hud__title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.city-hud__keys {
+  margin-top: 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.city-hud__keys kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  margin-right: 0.15rem;
+  padding: 0 0.25rem;
+  font-family: inherit;
+  font-size: 0.7rem;
+  border: 1.5px solid var(--ink);
+  border-bottom-width: 3px;
+}
+
+.city:focus {
+  outline: none;
+}
+
+.city-hud__quest {
+  margin-top: 0.55rem;
+  padding-top: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+/* the dialog box: Imam's talking portrait and the line being typed */
+.city-dialog {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1.25rem;
+  display: flex;
+  gap: 1rem;
+  width: min(46rem, calc(100% - 2rem));
+  margin-inline: auto;
+  padding: 0.9rem;
+  color: var(--ink);
+  background: var(--background);
+  border: 2px solid var(--ink);
+  outline: none;
+  animation: city-dialog-in 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes city-dialog-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+.city-dialog__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.city-dialog__kicker {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.city-dialog__text {
+  flex: 1;
+  min-height: 3.6em;
+  margin-top: 0.35rem;
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.city-dialog__caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.12em;
+  background: var(--ink);
+  animation: city-caret 0.6s steps(1) infinite;
+}
+
+@keyframes city-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+.city-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.city-dialog__count {
+  margin-right: auto;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.city-btn {
+  padding: 0.35rem 0.8rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--background);
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  cursor: pointer;
+}
+
+.city-btn--ghost {
+  color: var(--ink);
+  background: transparent;
+}
+
+.city-btn:hover,
+.city-btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* the portrait: the photo, a dark mouth under the smile line, and the chin cut out on top of it,
+   which drops while he talks */
+.city-portrait {
+  position: relative;
+  flex: none;
+  width: 6rem;
+  aspect-ratio: 320 / 382;
+  align-self: center;
+  background: var(--tint-1);
+  border: 2px solid var(--ink);
+  overflow: hidden;
+}
+
+.city-portrait__face,
+.city-portrait__jaw,
+.city-portrait__mouth {
+  position: absolute;
+  inset: 4px;
+}
+
+.city-portrait__face,
+.city-portrait__jaw {
+  background: url("/assets/img/band-head.webp") center / 100% 100% no-repeat;
+}
+
+/* the open mouth: a band that follows the smile line, hidden under the chin until it drops */
+.city-portrait__mouth {
+  background: #2b1414;
+  clip-path: polygon(28% 65.5%, 50% 68.5%, 72% 65.5%, 72% 72%, 50% 75%, 28% 72%);
+}
+
+.city-portrait__jaw {
+  clip-path: polygon(28% 65.5%, 50% 68.5%, 72% 65.5%, 75% 80%, 64% 93%, 50% 96%, 36% 93%, 25% 80%);
+}
+
+.city-portrait.is-talking .city-portrait__jaw {
+  animation: city-jaw 0.5s linear infinite;
+}
+
+@keyframes city-jaw {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20% {
+    translate: 0 5%;
+  }
+  35% {
+    translate: 0 1.5%;
+  }
+  55% {
+    translate: 0 6%;
+  }
+  75% {
+    translate: 0 2%;
+  }
+}
+
+@media (max-width: 560px) {
+  .city-dialog {
+    bottom: 0.75rem;
+    gap: 0.7rem;
+    padding: 0.7rem;
+  }
+
+  .city-portrait {
+    width: 4.2rem;
+    align-self: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .city-dialog,
+  .city-portrait.is-talking .city-portrait__jaw,
+  .city-dialog__caret {
+    animation: none;
+  }
+}
+
+.city-hud__list {
+  margin-top: 0.5rem;
+  padding: 0.25rem 0.55rem;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: transparent;
+  border: 1.5px solid var(--ink);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.city-hud__list:hover,
+.city-hud__list:focus-visible {
+  color: var(--background);
+  background: var(--ink);
+  outline: none;
+}
+
+/* the opening screen: the title card over the dimmed scene, its menu set as signs */
+/* flex (not grid) so the sheets' max-height has a definite box to measure against and they scroll
+   inside the city instead of running off its bottom */
+.city-title,
+.city-list {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: color-mix(in srgb, var(--blue) 45%, transparent);
+}
+
+.city-title__card {
+  width: min(30rem, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 1.4rem 1.5rem 1.5rem;
+  color: var(--ink);
+  background: var(--background);
+  border: 2px solid var(--ink);
+  animation: city-dialog-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.city-title__kicker {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.city-title__name {
+  margin-top: 0.3rem;
+  font-size: clamp(2.6rem, 7vw, 3.6rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+.city-title__sub {
+  margin-top: 0.2rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.city-title__lede {
+  margin-top: 0.8rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.city-title__menu {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.5rem;
-  color: var(--text-secondary);
-  font-size: 0.875rem;
-  animation: float 2s ease-in-out infinite;
+  margin-top: 1.2rem;
 }
 
-.scroll-indicator::after {
+/* a directional road sign: a plate with an arrow-shaped end */
+.city-sign {
+  position: relative;
+  min-width: 15rem;
+  padding: 0.55rem 2.2rem 0.55rem 0.9rem;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: left;
+  color: var(--paper);
+  background: var(--blue);
+  clip-path: polygon(0 0, calc(100% - 1.1rem) 0, 100% 50%, calc(100% - 1.1rem) 100%, 0 100%);
+  cursor: pointer;
+  transition: translate 0.2s cubic-bezier(0.6, 0, 0.2, 1), background-color 0.2s ease;
+}
+
+.city-sign::before {
   content: "";
-  width: 1px;
-  height: 2rem;
-  background: var(--text-secondary);
-  animation: pulse 2s infinite;
+  position: absolute;
+  inset: 3px;
+  border: 1.5px solid var(--paper);
+  clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 50%, calc(100% - 1rem) 100%, 0 100%);
+  pointer-events: none;
 }
 
-/* Button styles */
-.btn-outline {
-  border: 1px solid var(--text-primary);
-  padding: 0.75rem 1.5rem;
+.city-sign--go {
+  background: #1f7a4d; /* the green of a direction sign */
+}
+
+.city-sign--plain {
+  min-width: 0;
+  color: var(--ink);
+  background: var(--tint-2);
+}
+
+.city-sign--plain::before {
+  border-color: var(--ink);
+}
+
+.city-sign:hover,
+.city-sign:focus-visible {
+  translate: 0.4rem 0;
+  outline: none;
+}
+
+.city-sign:focus-visible::after {
+  content: "◂";
+  position: absolute;
+  right: -1.4rem;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.city-title__keys {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 1rem;
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  font-size: 0.8rem;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+.city-title__keys dt {
+  font-weight: 700;
+}
+
+/* the list of records: a sheet over the scene */
+.city-list__sheet {
+  display: flex;
+  flex-direction: column;
+  width: min(40rem, 100%);
+  max-height: 100%;
+  color: var(--ink);
+  background: var(--background);
+  border: 2px solid var(--ink);
+  animation: city-dialog-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.city-list__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8rem 1rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.city-list__title {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.city-list__items {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.city-list__items li + li {
+  border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+}
+
+.city-list__item {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr auto;
+  gap: 0.8rem;
+  align-items: start;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.city-list__item:hover,
+.city-list__item:focus-visible {
+  background: var(--tint-1);
+  outline: none;
+}
+
+.city-list__item:focus-visible {
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+
+.city-list__no {
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.city-list__main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.city-list__tag {
+  align-self: flex-start;
+  padding: 0.05rem 0.35rem;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--background);
+  background: var(--ink);
+}
+
+.city-list__name {
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.city-list__banner {
+  font-family: var(--font-shantell), Arial, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.city-list__meta {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.city-list__met {
+  color: var(--ink);
+}
+
+@media (max-width: 560px) {
+  .city-list__item {
+    grid-template-columns: 1.8rem 1fr;
+  }
+
+  .city-list__meta {
+    grid-column: 2;
+  }
+
+  .city-sign {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .city-title__card,
+  .city-list__sheet {
+    animation: none;
+  }
+
+  .city-sign {
+    transition: none;
+  }
+}
+
+@keyframes map-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes map-slide {
+  from {
+    translate: 100% 0;
+  }
+}
+
+/* Hobby: the festival scene, in the same thin line art as the map (FestivalSection) */
+.fest__stage {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--land);
+}
+
+/* no will-change: the scene must re-render as vectors while zooming, not scale a blurry bitmap */
+.fest__scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* the curtains: ink halves with folds, parted by the scroll (FestivalSection). Outside the page by
+   default, so without the animation (reduced motion) nothing covers the stage. */
+.fest__curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 50.5%;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 34px, color-mix(in srgb, var(--background) 22%, transparent) 34px 37px),
+    var(--ink);
+}
+
+.fest__curtain--l {
+  left: 0;
+  translate: -101% 0;
+}
+
+.fest__curtain--r {
+  right: 0;
+  translate: 101% 0;
+}
+
+/* sized and placed in px by FestivalSection */
+.fest-scene {
+  position: absolute;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fest__intro {
+  position: absolute;
+  top: 6.5rem;
+  left: max(1.5rem, 4vw);
+  z-index: 2;
+  max-width: 24rem;
+  padding: 1rem 1.3rem 1.2rem;
+  background: var(--background);
+  border: 2px solid var(--ink);
+}
+
+@media (max-width: 640px) {
+  .fest__intro {
+    right: 1.25rem;
+  }
+}
+
+.fest__kicker {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.fest__title {
+  margin-top: 0.15rem;
+  font-size: clamp(2.8rem, min(6vw, 9vh), 4.6rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+}
+
+.fest__lede {
+  margin-top: 0.6rem;
+  line-height: 1.5;
+}
+
+/* record-player button (FestivalSection); the Spotify embed it controls stays out of sight */
+.vinyl {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+.vinyl__button {
+  position: relative;
+  flex: none;
+  width: 4.2rem;
+  height: 4.2rem;
+  border-radius: 50%;
+  transition: translate 0.15s ease;
+}
+
+.vinyl__button:hover:not(:disabled) {
+  translate: 0 -2px;
+}
+
+.vinyl__button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.vinyl__button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.vinyl__disc {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.vinyl__disc.is-spinning {
+  animation: vinyl-spin 1.8s linear infinite;
+}
+
+@keyframes vinyl-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.vinyl__icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.vinyl__meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.vinyl__title {
+  font-family: var(--font-inter-tight), Arial, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+
+.vinyl__artist {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.vinyl__source {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.vinyl__source svg {
+  color: #1db954; /* Spotify green, for attribution */
+}
+
+/* drawer that reveals the Spotify player under the record (it has to be visible to play) */
+.spotify-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.3s ease, opacity 0.3s ease, margin 0.3s ease;
+}
+
+.spotify-drawer[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 0.7rem;
+}
+
+.spotify-player {
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.spotify-player iframe {
+  display: block;
+  border: 0;
+}
+
+/* the frontman jams only while the song plays (and the festival is live) */
+.band-strum,
+.band-head,
+.band-foot {
+  transform-box: fill-box;
+}
+
+.band-strum {
+  transform-origin: 100% 0;
+}
+
+.band-head {
+  transform-origin: 50% 100%;
+}
+
+.band-foot {
+  transform-origin: 0 100%;
+}
+
+.is-playing .band-strum {
+  animation: band-strum 0.26s ease-in-out infinite alternate;
+}
+
+.is-playing .band-head {
+  animation: band-bob 0.52s ease-in-out infinite alternate;
+}
+
+.is-playing .band-foot {
+  animation: band-tap 0.52s ease-in-out infinite alternate;
+}
+
+@keyframes band-strum {
+  from {
+    rotate: -10deg;
+  }
+  to {
+    rotate: 14deg;
+  }
+}
+
+@keyframes band-bob {
+  from {
+    rotate: -6deg;
+  }
+  to {
+    rotate: 7deg;
+  }
+}
+
+@keyframes band-tap {
+  to {
+    rotate: -14deg;
+  }
+}
+
+/* festival life (CSS only); everything gets busier while the song plays (.is-playing) */
+.fest-beam {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: fest-sway 3.2s ease-in-out infinite alternate;
+}
+
+.fest-fan {
+  animation: fest-bob 0.9s ease-in-out infinite alternate;
+}
+
+.fest-bulb {
+  animation: fest-twinkle 1.4s steps(2) infinite;
+}
+
+.fest-speaker {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: fest-thump 0.45s ease-out infinite alternate;
+}
+
+@keyframes fest-sway {
+  from {
+    rotate: -14deg;
+  }
+  to {
+    rotate: 14deg;
+  }
+}
+
+@keyframes fest-bob {
+  to {
+    translate: 0 -14px;
+  }
+}
+
+@keyframes fest-twinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes fest-thump {
+  to {
+    scale: 1.03;
+  }
+}
+
+.fest-arm,
+.fest-eq,
+.fest-banner,
+.drum-stick,
+.drum-head,
+.drum-cymbal,
+.drum-kick {
+  transform-box: fill-box;
+}
+
+/* fans wave from the shoulder */
+.fest-arm {
+  transform-origin: 100% 100%;
+  animation: fest-wave 1.8s ease-in-out infinite alternate;
+}
+
+.fest-arm--r {
+  transform-origin: 0 100%;
+  animation-direction: alternate-reverse;
+}
+
+.fest-flash {
+  animation: fest-flash 2.6s steps(1) infinite;
+}
+
+.fest-glow {
+  animation: fest-twinkle 0.9s ease-in-out infinite;
+}
+
+.fest-banner {
+  transform-origin: 50% 0;
+  animation: fest-banner 3s ease-in-out infinite alternate;
+}
+
+/* the screen's equalizer idles low and jumps once the song plays */
+.fest-eq {
+  transform-origin: 50% 100%;
+  animation: fest-eq-idle 1s ease-in-out infinite alternate;
+}
+
+.fest-footlight {
+  animation: fest-twinkle 1.2s steps(2) infinite;
+}
+
+/* negative mode is night: the festival's lights glow yellow */
+:root[data-theme="negative"] .fest-bulb,
+:root[data-theme="negative"] .fest-footlight {
+  fill: var(--lamp);
+  filter: drop-shadow(0 0 5px var(--lamp));
+}
+
+:root[data-theme="negative"] .fest-beam {
+  fill: var(--lamp);
+  opacity: 0.16;
+}
+
+.fest-haze {
+  animation: fest-haze 7s ease-in-out infinite alternate;
+}
+
+.is-playing .fest-fan {
+  animation-name: fest-jump;
+  animation-duration: 0.52s;
+}
+
+/* some fans sway on their feet as well as bouncing */
+.fest-fan--sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation:
+    fest-bob 0.9s ease-in-out infinite alternate,
+    fest-sway-fan 2.6s ease-in-out infinite alternate;
+}
+
+.is-playing .fest-fan--sway {
+  animation-name: fest-jump, fest-sway-fan;
+  animation-duration: 0.52s, 1.3s;
+}
+
+/* the filmed stage flickers on phone screens; signs rock above the heads */
+.fest-flash-screen {
+  animation: fest-twinkle 1.6s steps(2) infinite;
+}
+
+.fest-sign {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: fest-sign 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes fest-sway-fan {
+  from {
+    rotate: -3deg;
+  }
+  to {
+    rotate: 3deg;
+  }
+}
+
+@keyframes fest-sign {
+  from {
+    rotate: -5deg;
+  }
+  to {
+    rotate: 5deg;
+  }
+}
+
+.is-playing .fest-arm {
+  animation-duration: 0.52s;
+}
+
+.is-playing .fest-eq {
+  animation-name: fest-eq;
+}
+
+.is-playing .fest-beam {
+  animation-duration: 1.3s;
+}
+
+/* the drummer joins in with the song */
+.drum-stick--l {
+  transform-origin: 100% 0;
+}
+
+.drum-stick--r {
+  transform-origin: 0 0;
+}
+
+.drum-head {
+  transform-origin: 50% 100%;
+}
+
+.drum-cymbal,
+.drum-kick {
+  transform-origin: 50% 50%;
+}
+
+.is-playing .drum-stick {
+  animation: drum-hit 0.26s ease-in infinite alternate;
+}
+
+.is-playing .drum-stick--r {
+  animation-direction: alternate-reverse;
+}
+
+.is-playing .drum-head {
+  animation: band-bob 0.52s ease-in-out infinite alternate;
+}
+
+.is-playing .drum-cymbal {
+  animation: drum-cymbal 0.52s ease-out infinite alternate;
+}
+
+.is-playing .drum-kick {
+  animation: fest-thump 0.26s ease-out infinite alternate;
+}
+
+/* off-screen, the whole scene holds still (FestivalSection) */
+.fest--paused .fest-scene * {
+  animation-play-state: paused;
+}
+
+@keyframes fest-wave {
+  from {
+    rotate: -10deg;
+  }
+  to {
+    rotate: 12deg;
+  }
+}
+
+@keyframes fest-jump {
+  0% {
+    translate: 0 0;
+  }
+  100% {
+    translate: 0 -26px;
+  }
+}
+
+@keyframes fest-flash {
+  0%,
+  70% {
+    opacity: 0;
+  }
+  72%,
+  80% {
+    opacity: 1;
+  }
+}
+
+@keyframes fest-banner {
+  from {
+    rotate: -1.2deg;
+  }
+  to {
+    rotate: 1.2deg;
+  }
+}
+
+@keyframes fest-eq-idle {
+  from {
+    scale: 1 0.2;
+  }
+  to {
+    scale: 1 0.45;
+  }
+}
+
+@keyframes fest-eq {
+  0% {
+    scale: 1 0.25;
+  }
+  50% {
+    scale: 1 1;
+  }
+  100% {
+    scale: 1 0.55;
+  }
+}
+
+@keyframes fest-haze {
+  from {
+    translate: -50px 0;
+    opacity: 0.25;
+  }
+  to {
+    translate: 50px 0;
+    opacity: 0.6;
+  }
+}
+
+@keyframes drum-hit {
+  from {
+    rotate: -6deg;
+  }
+  to {
+    rotate: 16deg;
+  }
+}
+
+@keyframes drum-cymbal {
+  from {
+    rotate: -8deg;
+  }
+  to {
+    rotate: 6deg;
+  }
+}
+
+/* Footer: the end of the line, a full-bleed block in the inverted colours. Swapping the tokens
+   here flips everything inside, doodle included (its marker fill switches via --scratch). */
+.site-footer {
+  --background: var(--blue);
+  --foreground: var(--paper);
+  --ink: var(--paper);
+  --muted: color-mix(in srgb, var(--paper) 72%, var(--blue));
+  --tint-1: color-mix(in srgb, var(--paper) 6%, var(--blue));
+  --tint-2: color-mix(in srgb, var(--paper) 14%, var(--blue));
+  --land: var(--background);
+  --wall: var(--background);
+  --scratch: url(#doodle-scratch-inv);
+  margin-top: 6rem;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+:root[data-theme="negative"] .site-footer {
+  --background: var(--paper);
+  --foreground: var(--blue);
+  --ink: var(--blue);
+  --muted: #646a78;
+  --tint-1: color-mix(in srgb, var(--blue) 6%, var(--paper));
+  --tint-2: color-mix(in srgb, var(--blue) 14%, var(--paper));
+}
+
+.footer__inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-areas:
+    "kick kick kick kick kick kick kick kick rcpt rcpt rcpt rcpt"
+    "ttl  ttl  ttl  ttl  ttl  ttl  ttl  ttl  rcpt rcpt rcpt rcpt"
+    "cnt  cnt  cnt  cnt  cnt  cnt  dood dood rcpt rcpt rcpt rcpt"
+    "bar  bar  bar  bar  bar  bar  bar  bar  bar  bar  bar  bar";
+  gap: 2rem 1.5rem;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 5rem 1.5rem 1.6rem;
+}
+
+.footer__kicker {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.footer__inner > .footer__kicker {
+  grid-area: kick;
+}
+
+.footer__doodle {
+  grid-area: dood;
+  justify-self: end;
+  align-self: end;
+  width: clamp(6rem, 12vw, 10rem);
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.footer__title {
+  grid-area: ttl;
+  align-self: end;
+  font-size: clamp(3.2rem, 7.2vw, 7.5rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+}
+
+.footer__mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+.footer__line {
+  display: block;
+}
+
+.footer__contact {
+  grid-area: cnt;
+}
+
+.footer__text {
+  max-width: 30rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.footer__email {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem 1rem;
+  margin-top: 1.2rem;
+}
+
+.footer__email-link {
+  font-size: clamp(1.3rem, 3vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  overflow-wrap: anywhere;
+}
+
+.footer__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  border: 2px solid var(--ink);
+  background: var(--background);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.footer__copy:hover {
+  background: var(--ink);
+  color: var(--background);
+}
+
+.footer__copy:focus-visible,
+.footer__email-link:focus-visible,
+.footer__top:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* the till: a slot, and the receipt printing out of it */
+.footer__till {
+  grid-area: rcpt;
+  align-self: start;
+  width: min(100%, 23rem);
+  justify-self: end;
+}
+
+.footer__slot {
+  position: relative;
+  z-index: 2;
+  width: calc(100% + 1.2rem);
+  height: 14px;
+  margin-left: -0.6rem;
+  background: #0e0b45;
+  border-radius: 7px;
+  box-shadow: inset 0 3px 5px rgb(0 0 0 / 0.6);
+}
+
+.footer__paper {
+  margin-top: -7px;
+  padding: 0 0.3rem 1.2rem;
+  overflow: hidden;
+}
+
+.receipt {
+  will-change: transform;
+  --z: 9px;
+  --background: var(--paper);
+  --ink: var(--blue);
+  position: relative;
+  padding: 1.6rem 1.3rem calc(var(--z) + 1.4rem);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--blue);
+  background: var(--paper);
+  /* the torn, zigzag bottom edge */
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--z)) 100%;
+}
+
+/* on the negative's paper footer, the slip is a shade off-white so it still reads as paper */
+:root[data-theme="negative"] .receipt {
+  background: #e9e7f5;
+}
+
+.receipt hr {
+  margin: 0.8rem 0;
+  border: 0;
+  border-top: 2px dashed color-mix(in srgb, var(--blue) 45%, transparent);
+}
+
+.receipt__shop {
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.receipt__meta {
+  margin-top: 0.3rem;
+  font-size: 0.66rem;
+  text-align: center;
+  opacity: 0.75;
+}
+
+.receipt__items {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.receipt__items li,
+.receipt__total {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.receipt__dots {
+  flex: 1;
+  border-bottom: 2px dotted color-mix(in srgb, var(--blue) 40%, transparent);
+}
+
+.receipt__total {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.receipt__label {
+  font-size: 0.66rem;
+  opacity: 0.75;
+}
+
+.receipt__pay {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin-top: 0.5rem;
+}
+
+.receipt__pay a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.receipt__pay a:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.receipt__barcode {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  height: 2.6rem;
+  margin-top: 1.1rem;
+}
+
+.receipt__barcode i {
+  display: block;
+  background: currentColor;
+}
+
+.receipt__thanks {
+  margin-top: 0.7rem;
+  font-family: var(--font-shantell), sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+  text-transform: none;
+}
+
+/* stamped over the barcode, clear of the total */
+.footer__stamp {
+  position: absolute;
+  bottom: 3.4rem;
+  right: 0.6rem;
+  padding: 0.15rem 0.6rem;
+  color: var(--blue);
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  font-family: var(--font-shantell), Arial, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  border: 3px double var(--blue);
+  transform: rotate(-12deg); /* transform, not `rotate`: GSAP keeps a transform tilt, wipes `rotate` */
+}
+
+.footer__bar {
+  grid-area: bar;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem 1.5rem;
+  margin-top: 2.5rem;
+  padding-top: 1.2rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-top: 2px solid var(--ink);
+}
+
+.footer__top {
+  color: var(--foreground);
+  text-transform: uppercase;
+}
+
+.footer__top:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 899px) {
+  .footer__inner {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "kick dood"
+      "ttl  ttl"
+      "cnt  cnt"
+      "rcpt rcpt"
+      "bar  bar";
+    gap: 1.4rem 1rem;
+    padding-top: 3.5rem;
+  }
+
+  .footer__doodle {
+    width: 5.5rem;
+    margin-bottom: -2.2rem; /* stands on the headline's first line */
+  }
+
+  .footer__till {
+    justify-self: center;
+    margin-top: 1rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .site-footer {
+    margin-top: 3rem;
+  }
+
+  .footer__bar {
+    margin-top: 1rem;
+    font-size: 0.7rem;
+  }
+
+  .footer__credit {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header {
+    transition: none;
+  }
+  .fest__stage .fest-scene *,
+  .vinyl__disc.is-spinning {
+    animation: none;
+  }
+  .spotify-drawer {
+    transition: none;
+  }
+}
+
+/* Theme toggle: a small square outline button */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 2px solid var(--text-primary);
   color: var(--text-primary);
-  background: transparent;
   transition: all 0.3s ease;
-  font-size: 0.875rem;
-  letter-spacing: 0.05em;
 }
 
-.btn-outline:hover {
+.theme-toggle:hover {
   background: var(--text-primary);
   color: var(--background);
 }
 
-/* Responsive text */
-@media (max-width: 768px) {
-  /* Hide scroll indicator on mobile */
-  .scroll-indicator {
-    display: none !important;
+/* the half-filled disc turns over in negative mode */
+.theme-toggle svg {
+  transition: rotate 0.4s ease;
+}
+
+:root[data-theme="negative"] .theme-toggle svg {
+  rotate: 180deg;
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ── /studio, the record shop (first person) ───────────────────────────────────────────────────── */
+.shop {
+  background: #2d2b80; /* the wainscot, while the room loads */
+}
+
+.shop__stage {
+  position: absolute;
+  inset: 0;
+}
+
+.shop canvas {
+  touch-action: none;
+}
+
+/* a small ring in the middle of the view: what you're looking at */
+.shop-cross {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  translate: -50% -50%;
+  border: 2px solid #fbfbf8;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+}
+
+.shop-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 1.25rem;
+  translate: -50% 0;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #fbfbf8;
+  background: rgb(20 16 70 / 0.72);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* the touch stick: appears where the left thumb lands */
+.shop-stick {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.shop-stick::before,
+.shop-stick__knob {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+
+.shop-stick::before {
+  left: -56px;
+  top: -56px;
+  width: 112px;
+  height: 112px;
+  border: 2px solid rgb(251 251 248 / 0.7);
+  background: rgb(20 16 70 / 0.25);
+}
+
+.shop-stick__knob {
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+  background: rgb(251 251 248 / 0.85);
+}
+
+/* small screens: the title screen explains the controls, so the HUD keeps to the essentials */
+@media (max-width: 640px) {
+  .shop .city-hud__keys {
+    display: none;
+  }
+}
+
+.shop-cross.is-on {
+  width: 16px;
+  height: 16px;
+  background: rgb(251 251 248 / 0.25);
+  transition: width 0.15s, height 0.15s;
+}
+
+/* what you can do with the thing under the crosshair */
+.shop-prompt {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 1.4rem);
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--background);
+  border: 2px solid var(--ink);
+  white-space: nowrap;
+}
+
+.shop-prompt kbd,
+.shop-hint kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  padding: 0 0.25rem;
+  font: inherit;
+  font-size: 0.75rem;
+  border: 1.5px solid currentColor;
+}
+
+.shop-hint--held {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  pointer-events: auto;
+  white-space: normal;
+  max-width: calc(100% - 2rem);
+}
+
+.shop-hint__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.5rem;
+  font-weight: 700;
+  color: inherit;
+  border: 1.5px solid currentColor;
+  white-space: nowrap;
+}
+
+/* ── The record's sleeve notes: what opens when it's on the turntable ───────────────────────── */
+.rec-drawer {
+  --rec-bg: #120e3c;
+  --rec-fg: #f4f1ea;
+  --rec-line: rgb(244 241 234 / 0.16);
+  --rec-accent: #cfc9ff;
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  color: var(--rec-fg);
+  background: var(--rec-bg);
+  animation: rec-open 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes rec-open {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.rec-drawer__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem clamp(1rem, 4vw, 2.5rem);
+  border-bottom: 1px solid var(--rec-line);
+}
+
+.rec-drawer__now {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.rec-drawer__now-label,
+.rec-kicker,
+.rec-side__label,
+.rec-facts dt,
+.rec-runout__hint {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* fixed colours: the drawer is dark in both modes (--ink turns to paper in Negative) */
+.rec-drawer__close {
+  flex: none;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #1e1299;
+  background: #fbfbf8;
+}
+
+.rec-drawer__close:focus-visible,
+.rec-runout__next:focus-visible,
+.rec-links a:focus-visible {
+  outline: 2px solid var(--rec-accent);
+  outline-offset: 3px;
+}
+
+.rec-drawer__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 6vw, 5rem) 8rem;
+}
+
+.rec-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+}
+
+/* the sleeve takes 68% of its column; the record sliding out fills the rest */
+.rec-hero__art {
+  position: relative;
+  width: 68%;
+  aspect-ratio: 1;
+}
+
+.rec-hero__sleeve {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.45);
+}
+
+/* the record slides out of its sleeve and spins (33⅓) */
+.rec-hero__vinyl {
+  position: absolute;
+  inset: 3%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, #0d0d0d 0 2px, #1d1d1d 2px 4px);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.5);
+  translate: 42% 0;
+  animation:
+    rec-slide 0.9s cubic-bezier(0.23, 1, 0.32, 1) both,
+    rec-spin 1.8s linear infinite;
+}
+
+.rec-hero__vinyl img {
+  width: 34%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+@keyframes rec-slide {
+  from {
+    translate: 0 0;
+  }
+}
+
+@keyframes rec-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.rec-hero__title {
+  font-size: clamp(2rem, 4.6vw, 3.8rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  margin-top: 0.6rem;
+}
+
+.rec-hero__album {
+  margin-top: 1rem;
+  font-family: var(--font-shantell), sans-serif;
+  font-size: clamp(1.15rem, 2.2vw, 1.7rem);
+  font-weight: 700;
+  color: var(--rec-accent);
+}
+
+.rec-hero__sub {
+  margin-top: 0.8rem;
+  opacity: 0.8;
+}
+
+.rec-side {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding-top: 1rem;
+  border-top: 1px solid var(--rec-line);
+}
+
+.rec-notes {
+  max-width: 46rem;
+  margin-top: 1rem;
+  font-size: clamp(1.15rem, 2vw, 1.55rem);
+  line-height: 1.45;
+}
+
+.rec-tracks {
+  margin-top: 0.5rem;
+}
+
+.rec-tracks li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  padding: 0.8rem 0;
+  font-size: 1.1rem;
+  border-bottom: 1px solid var(--rec-line);
+}
+
+.rec-tracks__no {
+  font-weight: 700;
+  color: var(--rec-accent);
+}
+
+.rec-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1.25rem 2rem;
+  margin-top: 2.5rem;
+}
+
+.rec-facts dd {
+  margin-top: 0.3rem;
+  font-weight: 600;
+}
+
+.rec-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.rec-chips li {
+  padding: 0.3rem 0.7rem;
+  font-size: 0.9rem;
+  border: 1px solid rgb(244 241 234 / 0.4);
+}
+
+.rec-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.rec-links a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.rec-runout__next {
+  display: grid;
+  gap: 0.35rem;
+  width: 100%;
+  padding: 1.25rem 0 0;
+  color: inherit;
+  text-align: left;
+}
+
+.rec-runout__title {
+  font-size: clamp(1.6rem, 3.5vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1;
+  transition: translate 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.rec-runout__album {
+  font-family: var(--font-shantell), sans-serif;
+  font-weight: 700;
+  color: var(--rec-accent);
+}
+
+.rec-runout__next:hover .rec-runout__title {
+  translate: 0.5rem 0;
+}
+
+/* three bars bouncing beside "now playing" */
+.rec-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 0.9em;
+}
+
+.rec-eq i {
+  width: 3px;
+  height: 100%;
+  background: currentColor;
+  transform-origin: bottom;
+  animation: rec-eq 0.8s ease-in-out infinite alternate;
+}
+
+.rec-eq i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+
+.rec-eq i:nth-child(3) {
+  animation-delay: -0.55s;
+}
+
+@keyframes rec-eq {
+  from {
+    scale: 1 0.25;
+  }
+}
+
+@media (max-width: 720px) {
+  .rec-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding-right: 0;
   }
 
-  .text-hero {
-    font-size: clamp(3rem, 15vw, 8rem);
+  .rec-hero__art {
+    width: 62%;
   }
 
-  .text-large {
-    font-size: clamp(1.5rem, 8vw, 3rem);
+  .rec-drawer__now-label {
+    display: none;
+  }
+}
+
+/* Spotify's player: docked under the drawer, or a strip in the corner while you browse */
+.shop-player {
+  position: absolute;
+  z-index: 7;
+}
+
+.shop-player--drawer {
+  left: 50%;
+  bottom: 1rem;
+  width: min(44rem, calc(100% - 2rem));
+  translate: -50% 0;
+}
+
+.shop-player--mini {
+  right: 1rem;
+  bottom: 1rem;
+  width: min(22rem, calc(100% - 2rem));
+  padding: 0.5rem;
+  color: var(--ink);
+  background: var(--background);
+  border: 2px solid var(--ink);
+}
+
+.shop-player__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.shop-player__label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.shop-player__stop {
+  flex: none;
+  padding: 0.15rem 0.5rem;
+  border: 1.5px solid currentColor;
+}
+
+.shop-player__embed iframe {
+  display: block;
+  border: 0;
+  border-radius: 12px;
+}
+
+@media (max-width: 640px) {
+  .shop-player--mini {
+    left: 1rem;
+    right: 1rem;
+    bottom: 0.75rem;
+    width: auto;
   }
 
-  .about-content {
-    grid-template-columns: 1fr;
-    gap: 2rem;
+  .shop.is-playing .shop-hint {
+    bottom: 9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rec-drawer,
+  .rec-hero__vinyl,
+  .rec-eq i {
+    animation: none;
+  }
+}
+
+/* ── The absurd doodles (doodles/Absurd.tsx): their small idle motions ──────────────────────── */
+.ab-drip {
+  animation: ab-drip 3.2s ease-in infinite;
+}
+
+@keyframes ab-drip {
+  0%,
+  55% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  100% {
+    translate: 0 16px;
+    opacity: 0;
+  }
+}
+
+.ab-waves path {
+  animation: ab-wave 1.8s ease-in-out infinite;
+}
+
+.ab-waves path:nth-child(2) {
+  animation-delay: 0.25s;
+}
+
+.ab-waves path:nth-child(3) {
+  animation-delay: 0.5s;
+}
+
+@keyframes ab-wave {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+.ab-leg {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: ab-step 0.9s ease-in-out infinite alternate;
+}
+
+.ab-leg--b {
+  animation-delay: -0.45s;
+}
+
+@keyframes ab-step {
+  from {
+    rotate: -9deg;
+  }
+  to {
+    rotate: 9deg;
+  }
+}
+
+.ab-thump circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ab-thump 0.45s ease-out infinite alternate;
+}
+
+@keyframes ab-thump {
+  to {
+    scale: 1.08;
+  }
+}
+
+.ab-nod {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: ab-nod 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes ab-nod {
+  from {
+    rotate: -3deg;
+  }
+  to {
+    rotate: 3deg;
+  }
+}
+
+.ab-notes {
+  animation: ab-note 2.6s ease-out infinite;
+}
+
+@keyframes ab-note {
+  from {
+    translate: 0 10px;
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    translate: 8px -24px;
+    opacity: 0;
+  }
+}
+
+/* off screen, a doodle's idle motion waits */
+.doodle.is-offscreen * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab-drip,
+  .ab-waves path,
+  .ab-leg,
+  .ab-thump circle,
+  .ab-nod,
+  .ab-notes {
+    animation: none;
+  }
+}
+
+
+/* ── The shop front (ShopfrontSection): the studio seen from the street, with the about note ── */
+.shopfront__stage {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.5rem;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 5.5rem 1.5rem 2rem;
+}
+
+.shopfront__kicker {
+  justify-self: start;
+  width: min(100%, 80rem);
+  margin: 0 auto;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* scaled on scroll: its own layer, so the hand-drawn filter isn't redrawn every frame */
+.shopfront__scene {
+  will-change: transform;
+  position: relative;
+  width: min(100%, 75rem, calc((100svh - 12rem) * 1.6667));
+  aspect-ratio: 1200 / 720;
+  container-type: inline-size;
+  color: var(--ink);
+}
+
+.shopfront__facade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.shopfront__ear {
+  position: absolute;
+  top: -9%;
+  left: 79%;
+  width: 12.5%;
+  height: auto;
+}
+
+.shopfront__sign {
+  position: absolute;
+  top: 7%;
+  left: 22%;
+  display: grid;
+  place-content: center;
+  width: 56%;
+  height: 12%;
+  font-size: 4.4cqw;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--background);
+}
+
+.shopfront__sign span {
+  margin-top: 0.5cqw;
+  font-size: 1cqw;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+.shopfront__window {
+  position: absolute;
+  top: 31%;
+  left: 8.6%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3cqw;
+  align-items: center;
+  width: 57%;
+  height: 60%;
+  padding: 2.4cqw;
+}
+
+/* the note taped to the glass */
+.shopfront__note {
+  position: relative;
+  padding: 1.6cqw 1.7cqw 1.2cqw;
+  background: var(--background);
+  border: 2px solid color-mix(in srgb, var(--ink) 35%, transparent);
+  box-shadow: 0.6cqw 0.8cqw 0 var(--tint-2);
+  rotate: -1.5deg;
+}
+
+.shopfront__note::before,
+.shopfront__note::after {
+  content: "";
+  position: absolute;
+  top: -1cqw;
+  width: 6cqw;
+  height: 1.8cqw;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+.shopfront__note::before {
+  left: 8%;
+  rotate: -6deg;
+}
+
+.shopfront__note::after {
+  right: 8%;
+  rotate: 5deg;
+}
+
+.shopfront__note-head {
+  font-size: 0.8cqw;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.shopfront__note-text {
+  margin-top: 0.7cqw;
+  font-size: 1.42cqw;
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+}
+
+.shopfront__note-sign {
+  margin-top: 0.5cqw;
+  font-family: var(--font-shantell), sans-serif;
+  font-size: 1.6cqw;
+  font-weight: 700;
+  text-align: right;
+}
+
+.shopfront__covers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1cqw 1.2cqw;
+  align-self: center;
+  padding: 0 1cqw;
+}
+
+/* each record leans on a little shelf */
+.shopfront__cover {
+  padding-bottom: 0.45cqw;
+  border-bottom: 0.3cqw solid var(--ink);
+}
+
+.shopfront__cover canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-shadow: 0.3cqw 0.4cqw 0 color-mix(in srgb, var(--ink) 25%, transparent);
+}
+
+.shopfront__cover:nth-child(3n + 1) {
+  rotate: -2deg;
+}
+
+.shopfront__cover:nth-child(4n + 2) {
+  rotate: 1.5deg;
+}
+
+/* the cactus waits on the pavement by the door */
+.shopfront__cactus {
+  position: absolute;
+  top: 86%;
+  left: 66.2%;
+  width: 5.2%;
+  height: auto;
+}
+
+.shopfront__doorway {
+  position: absolute;
+  top: 29.7%;
+  left: 72%;
+  width: 20%;
+  height: 69.2%;
+  perspective: 900px;
+}
+
+.shopfront__inside {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 5cqw;
+  color: var(--tint-2);
+}
+
+.shopfront__door {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18% 8% 16%;
+  background: var(--background);
+  border: 0.45cqw solid var(--ink);
+  transform-origin: left center;
+  backface-visibility: hidden;
+}
+
+/* the door's glass panel and its knob */
+.shopfront__door::before {
+  content: "";
+  position: absolute;
+  inset: 8% 12% 48%;
+  z-index: -1;
+  background: var(--tint-2);
+  border: 0.3cqw solid var(--ink);
+}
+
+.shopfront__door::after {
+  content: "";
+  position: absolute;
+  top: 58%;
+  right: 9%;
+  width: 1.3cqw;
+  aspect-ratio: 1;
+  background: var(--ink);
+  border-radius: 50%;
+}
+
+.shopfront__door {
+  isolation: isolate;
+}
+
+.shopfront__hours {
+  padding: 0.6cqw 0.9cqw;
+  font-size: 1.15cqw;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  text-transform: uppercase;
+  background: var(--background);
+  border: 0.2cqw solid var(--ink);
+  rotate: 4deg;
+}
+
+.shopfront__hours span {
+  display: block;
+  font-size: 0.7cqw;
+  font-weight: 600;
+  text-transform: none;
+}
+
+.shopfront__enter {
+  padding: 0.8cqw 1cqw;
+  font-size: 1.1cqw;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--background);
+  background: var(--ink);
+  transition: translate 0.25s cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+.shopfront__enter:hover {
+  translate: 0.3cqw 0;
+}
+
+.shopfront__enter:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* a phone: no facade drawing; the sign, the note, the covers and the door stack up */
+@media (max-width: 899px) {
+  .shopfront__scene {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    aspect-ratio: auto;
+    padding: 1.25rem;
+    background: var(--tint-1);
+    border: 3px solid var(--ink);
   }
 
-  .projects-grid {
-    gap: 4rem;
+  .shopfront__facade,
+  .shopfront__cactus {
+    display: none;
   }
 
-  .project-item {
-    min-height: 40vh;
-    justify-content: center !important;
+  .shopfront__ear {
+    top: -2.2rem;
+    left: auto;
+    right: 0.5rem;
+    width: 4.5rem;
   }
 
-  .project-link {
-    max-width: 100%;
-    text-align: center;
+  .shopfront__sign {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 1rem;
+    font-size: 2rem;
+    background: var(--ink);
   }
 
-  .project-title {
-    font-size: clamp(2rem, 10vw, 4rem);
+  .shopfront__sign span {
+    margin-top: 0.4rem;
+    font-size: 0.65rem;
   }
 
-  .project-category {
+  .shopfront__window {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    width: auto;
+    height: auto;
+    padding: 0;
+  }
+
+  .shopfront__note {
+    padding: 1.25rem;
+  }
+
+  .shopfront__note-head {
     font-size: 0.7rem;
   }
 
-  /* Ensure contact section is always visible on mobile */
-  #contact {
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    min-height: auto !important;
-    padding: 5rem 1.5rem !important;
+  .shopfront__note-text {
+    margin-top: 0.5rem;
+    font-size: 1.15rem;
   }
 
-  /* Ensure contact buttons are visible */
-  .btn-outline {
-    display: inline-block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
+  .shopfront__note-sign {
+    font-size: 1.2rem;
   }
 
-  /* Force contact section to be above other elements */
-  #contact {
-    position: relative !important;
-    z-index: 10 !important;
+  .shopfront__covers {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.6rem;
+    padding: 0;
+  }
+
+  .shopfront__doorway {
+    position: static;
+    width: auto;
+    height: auto;
+    perspective: none;
+  }
+
+  .shopfront__inside {
+    display: none;
+  }
+
+  .shopfront__door {
+    position: static;
+    flex-direction: row;
+    padding: 1rem;
+    border-width: 3px;
+  }
+
+  .shopfront__door::before,
+  .shopfront__door::after {
+    display: none;
+  }
+
+  .shopfront__hours {
+    font-size: 0.8rem;
+  }
+
+  .shopfront__hours span {
+    font-size: 0.6rem;
+  }
+
+  .shopfront__enter {
+    padding: 0.7rem 0.9rem;
+    font-size: 0.95rem;
   }
 }
 
-@media (max-width: 480px) {
-  .text-hero {
-    font-size: clamp(2.5rem, 20vw, 6rem);
-  }
-
-  .project-title {
-    font-size: clamp(1.5rem, 12vw, 3rem);
-  }
-
-  .project-item {
-    min-height: 30vh;
-  }
-}
-
-/* Contact section specific styles */
-#contact {
+/* Stack as liner credits: the walking speaker on the rule, the eye vinyl, a fader per group */
+.stack {
   position: relative;
-  z-index: 5;
-  overflow: visible;
 }
 
-#contact .scroll-trigger {
-  opacity: 1;
-  visibility: visible;
+.stack__eye {
+  position: absolute;
+  top: 5rem;
+  left: 1.5rem;
+  width: clamp(4.5rem, 8vw, 7rem);
+  height: auto;
+  rotate: 8deg;
 }
 
-/* Mobile specific contact fixes */
-@media (max-width: 768px) {
-  #contact {
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    min-height: auto !important;
-    padding: 5rem 1.5rem !important;
-    overflow: visible !important;
-    position: relative !important;
-    z-index: 10 !important;
-  }
-
-  #contact .scroll-trigger {
-    opacity: 1 !important;
-    visibility: visible !important;
-    transform: none !important;
-  }
-
-  #contact .btn-outline {
-    display: inline-block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-  }
-
-  /* Ensure text is visible */
-  #contact h2,
-  #contact p {
-    opacity: 1 !important;
-    visibility: visible !important;
-  }
+.stack__rule-row {
+  position: relative;
 }
 
-/* Always visible elements */
-.always-visible {
-  display: block !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  position: relative !important;
-  z-index: 10 !important;
+.stack__walker {
+  will-change: transform;
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: clamp(3rem, 4.5vw, 4.25rem);
+  height: auto;
 }
 
-.always-visible * {
-  opacity: 1 !important;
-  visibility: visible !important;
+.stack__group {
+  position: relative;
+  padding-left: 1.1rem;
+}
+
+/* the fader: a slot down the group's side, its knob up at the group's level */
+.stack__fader {
+  position: absolute;
+  top: 0.2rem;
+  bottom: 0.2rem;
+  left: 0;
+  width: 2px;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+
+/* resting at the group's level (GSAP slides it up from the bottom on scroll) */
+.stack__knob {
+  position: absolute;
+  bottom: calc(var(--level, 0) * (100% - 8px));
+  left: -5px;
+  width: 12px;
+  height: 8px;
+  background: var(--ink);
+  border-radius: 2px;
+}
+
+@media (max-width: 899px) {
+  .stack__eye {
+    top: 3rem;
+    left: auto;
+    right: 1.5rem;
+    width: 4rem;
+  }
 }

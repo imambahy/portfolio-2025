@@ -1,36 +1,23 @@
-"use client";
+import Link from "next/link";
+import ThemeToggle from "./ThemeToggle";
+import { HeaderAutoHide, HeaderClock, HeaderLinks, HeaderNowPlaying } from "./HeaderNav";
 
+// Fixed site header in three small columns, like a printed masthead: name, section index, local time.
+// Shared by the home page and the other pages.
 export default function Navbar() {
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
   return (
-    <nav className="flex justify-between items-center w-full">
-      {/* Left - Name */}
-      <div className="text-white font-opensauce text-sm animate-fade-in-left">
-        IMAM<br />
-        BAHY
+    <header className="site-header">
+      <Link href="/" className="site-header__name">
+        Imam Bahy Putra Susetyo
+        <span>Fullstack software engineer</span>
+      </Link>
+      <HeaderLinks />
+      <div className="site-header__right">
+        <HeaderNowPlaying />
+        <HeaderClock />
+        <ThemeToggle />
       </div>
-
-      {/* Center - Title */}
-      <div className="text-white font-opensauce text-sm animate-fade-in-up text-center">
-        FULLSTACK DEVELOPER<br />
-        FOLIO // 2025
-      </div>
-
-      {/* Right - Contact Button */}
-      <div className="animate-fade-in-right">
-        <button 
-          onClick={() => scrollToSection('contact')}
-          className="btn-outline font-opensauce text-xs"
-        >
-          CONTACT
-        </button>
-      </div>
-    </nav>
+      <HeaderAutoHide />
+    </header>
   );
 }
