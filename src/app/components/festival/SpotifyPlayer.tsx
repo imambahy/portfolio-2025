@@ -8,9 +8,12 @@ import { useEffect, useRef } from "react";
 
 export type SpotifyController = {
   pause: () => void;
+  play: () => void;
+  resume: () => void;
   togglePlay: () => void;
+  loadUri: (uri: string) => void;
   destroy: () => void;
-  addListener: (event: "playback_update", cb: (e: { data: { isPaused: boolean } }) => void) => void;
+  addListener: (event: "playback_update" | "ready", cb: (e: { data: { isPaused: boolean } }) => void) => void;
 };
 type IFrameAPI = {
   createController: (
@@ -26,7 +29,8 @@ declare global {
 }
 
 let apiPromise: Promise<IFrameAPI> | undefined;
-function loadApi() {
+/** Spotify's iFrame API, fetched once (shared with the studio's record shop). */
+export function loadApi() {
   apiPromise ??= new Promise((resolve) => {
     window.onSpotifyIframeApiReady = resolve;
     const script = document.createElement("script");

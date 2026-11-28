@@ -1,11 +1,11 @@
 import Navbar from "./components/Navbar";
 import SmoothScroll from "./components/SmoothScroll";
 import SiteFooter from "./components/SiteFooter";
-import IntroMapFlip from "./components/sections/IntroMapFlip";
-import TimelineSection from "./components/sections/TimelineSection";
+import HeroSection from "./components/sections/HeroSection";
+import ShopfrontSection from "./components/sections/ShopfrontSection";
+import StackSection from "./components/sections/StackSection";
 import FestivalSection from "./components/sections/FestivalSection";
 import type { Metadata } from "next";
-import { getArticles, toSummary } from "@/lib/medium";
 import { SITE } from "@/lib/site";
 import { stack } from "@/data/stack";
 
@@ -26,9 +26,7 @@ const personJsonLd = {
   sameAs: SITE.sameAs,
 };
 
-export default async function Home() {
-  const articles = (await getArticles()).map(toSummary);
-
+export default function Home() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
@@ -36,9 +34,10 @@ export default async function Home() {
       <Navbar />
 
       <SmoothScroll>
-        <IntroMapFlip />
-        <TimelineSection />
-        <FestivalSection articles={articles} />
+        <HeroSection />
+        <ShopfrontSection />
+        <StackSection />
+        <FestivalSection />
         <SiteFooter />
       </SmoothScroll>
     </div>

@@ -14,27 +14,18 @@
   --tint-1: color-mix(in srgb, var(--ink) 6%, var(--background));
   --tint-2: color-mix(in srgb, var(--ink) 14%, var(--background));
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --rim: var(--background);
   --scratch: url(#doodle-scratch); /* marker fill for solid doodle areas (DoodleDefs) */
+  --lamp: var(--background); /* lamps are unlit paper in positive mode... */
 
-  /* Doodle fills (legacy names): line art, so areas are paper or a tint of the ink */
+  /* Festival scene fills: line art, so areas are paper or a tint of the ink */
   --land: var(--background);
   --land-edge: var(--tint-2);
-  --road: var(--background);
-  --road-line: var(--tint-2);
   --park: var(--tint-1);
-  --water: var(--tint-2);
-  --roof: var(--tint-2);
   --wall: var(--background);
-  --mustard: var(--tint-1);
   --mauve: var(--tint-1);
-  --window: var(--tint-2);
-  --hand: var(--background);
 
-  /* Legacy names used by older rules */
-  --accent: var(--muted);
+  /* used by the theme toggle */
   --text-primary: var(--foreground);
-  --text-secondary: var(--muted);
 }
 
 :root[data-theme="negative"] {
@@ -44,6 +35,7 @@
   --muted: color-mix(in srgb, var(--paper) 72%, var(--blue));
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   color-scheme: dark;
+  --lamp: #ffd23f; /* ...and glow yellow at night: the only third colour, negative mode only */
 }
 
 @theme inline {
@@ -71,999 +63,989 @@ body::after {
   opacity: 0.07;
 }
 
-/* hand-drawn marker wobble for doodle SVGs and the CSS-drawn rails (filter defined in DoodleDefs) */
-.doodle,
-.home__platform::after,
-.tech-rail,
-.tech-bend,
-.timeline__rail {
+/* hand-drawn marker wobble for doodle SVGs (filter defined in DoodleDefs) */
+.doodle {
   filter: url(#doodle-rough);
 }
 
-/* headlines: the same family, bold and tight */
-.font-display {
-  font-weight: 700;
-  letter-spacing: -0.03em;
-}
-
-/* Home: "Platform 1" as an editorial poster — a big statement, scattered facts, the departure
-   board as a flat list, and the doodle on a platform bench */
-.home {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow: hidden;
-}
-
-.home__inner {
+/* Masthead: three small columns (name, section index, local time), like a printed header */
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
   display: grid;
-  flex: 1;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-template-areas:
-    "kick kick kick kick kick kick kick kick who  who  who  who"
-    "ttl  ttl  ttl  ttl  ttl  ttl  ttl  ttl  ttl  stk  stk  stk"
-    "cnt  cnt  cnt  now  now  now  .    brd  brd  brd  brd  brd"
-    "cta  cta  cta  cta  cta  cta  .    brd  brd  brd  brd  brd";
-  grid-template-rows: auto auto 1fr auto;
-  align-content: center;
-  gap: 1.6rem 1.5rem;
-  width: 100%;
-  max-width: 80rem;
-  margin: 0 auto;
-  padding: 6.5rem 1.5rem 1.5rem;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 1rem;
+  padding: 0.9rem max(1.5rem, calc((100% - 80rem) / 2 + 1.5rem));
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.25;
+  background: var(--background);
+  transition: translate 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* small uppercase facts, the poster's scattered labels */
-.home__fact {
-  font-size: 0.78rem;
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+/* tucked away while scrolling down (HeaderAutoHide); back on scroll up or keyboard focus */
+.site-header.is-hidden:not(:focus-within) {
+  translate: 0 -100%;
 }
 
-.home__kicker {
-  grid-area: kick;
-  color: var(--muted);
-}
-
-.home__who {
-  grid-area: who;
-  justify-self: end;
-  text-align: right;
-}
-
-.home__who span {
+.site-header__name span {
   display: block;
   color: var(--muted);
 }
 
-.home__title {
-  grid-area: ttl;
-  font-size: clamp(3rem, min(7.4vw, 12.5vh), 7.6rem);
+.site-header__links {
+  justify-self: center;
+}
+
+.site-header a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.site-header__right {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.site-header__clock {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.site-header__dot {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-left: 0.2rem;
+  vertical-align: 0.05em;
+  background: var(--ink);
+  border-radius: 50%;
+}
+
+.site-header .theme-toggle {
+  width: 2rem;
+  height: 2rem;
+}
+
+@media (max-width: 640px) {
+  .site-header {
+    grid-template-columns: 1fr auto;
+  }
+
+  .site-header__links {
+    display: none;
+  }
+}
+
+/* Hero: the record's sleeve (HeroSection). The back of the sleeve as one tidy column on the left,
+   the cover art on the right. */
+.hero {
+  --hero-gutter: max(1.5rem, calc((100% - 80rem) / 2 + 1.5rem));
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 6rem var(--hero-gutter) 3rem;
+  /* clipped at the sides only: the record rolls on down past the hero's bottom edge */
+  overflow-x: clip;
+}
+
+.hero__mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+.hero__line {
+  display: block;
+}
+
+.hero__meta,
+.hero__small {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.hero__meta .hero__mask:first-child {
+  color: var(--muted);
+}
+
+/* the album title, the biggest thing on the sleeve */
+.hero__title {
+  margin-top: 1.4rem;
+  font-size: clamp(3.5rem, 8.2vw, 8.4rem);
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+.hero__role {
+  max-width: 36rem;
+  margin-top: 1.8rem;
+  font-size: clamp(1.25rem, 2vw, 1.95rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.hero__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 2.5rem;
+  max-width: 40rem;
+  margin-top: 2.4rem;
+  padding-top: 1.3rem;
+  border-top: 2px solid var(--ink);
+}
+
+.hero__now {
+  font-size: clamp(0.95rem, 1.25vw, 1.15rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.hero__years {
+  display: flex;
+  margin-bottom: 0.6rem;
+}
+
+.hero__year {
+  display: grid;
+  place-items: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  margin-right: -0.4rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: var(--background);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+/* the cover art; the record peeks out of the sleeve behind it */
+.hero__sleeve-wrap {
+  position: relative;
+  z-index: 2;
+  justify-self: center;
+  width: min(100%, 31rem, 62vh);
+  aspect-ratio: 1;
+  margin-right: 14%;
+  pointer-events: none;
+}
+
+.hero__vinyl {
+  position: absolute;
+  top: 3%;
+  left: 18%;
+  display: grid;
+  place-items: center;
+  width: 94%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, #14104a 0 2px, #241d78 2px 4px);
+  box-shadow: 0 10px 30px rgb(20 16 74 / 0.35);
+}
+
+.hero__vinyl-label {
+  display: grid;
+  place-items: center;
+  width: 30%;
+  aspect-ratio: 1;
+  font-size: clamp(0.9rem, 1.6vw, 1.4rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #1e1299;
+  background: #dcd8ec;
+  border-radius: 50%;
+}
+
+.hero__sleeve {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 4.5%;
+  background: var(--background);
+  border: 3px solid var(--ink);
+  box-shadow: 12px 12px 0 var(--tint-2);
+}
+
+.hero__sleeve-top,
+.hero__sleeve-bottom {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hero__sun {
+  width: 70%;
+  height: auto;
+  margin: 3% auto 0;
+}
+
+.hero__sea {
+  width: 100%;
+  height: 13%;
+  margin-top: auto;
+  margin-bottom: 4%;
+}
+
+/* a round sticker on the shrink-wrap */
+.hero__sticker {
+  position: absolute;
+  top: 12%;
+  right: -7%;
+  display: grid;
+  place-items: center;
+  width: 27%;
+  aspect-ratio: 1;
+  font-size: clamp(0.55rem, 0.9vw, 0.78rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--background);
+  background: var(--ink);
+  border: 3px solid var(--background);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--ink);
+  rotate: 12deg;
+}
+
+/* a phone: the words first, then the sleeve with the record peeking from its side */
+@media (max-width: 899px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding-top: 6rem;
+  }
+
+  .hero__title {
+    font-size: clamp(3.2rem, 16vw, 5rem);
+  }
+
+  .hero__sleeve-wrap {
+    justify-self: start;
+    width: min(76vw, 22rem);
+    margin: 0 0 1rem;
+  }
+}
+
+/* Stack: a printed index of tools by group, with how many projects each shipped in (StackSection) */
+.stack {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 7rem 1.5rem 8rem;
+}
+
+.stack__head {
+  display: grid;
+  gap: 1rem 1.5rem;
+  margin-bottom: 3.5rem;
+}
+
+@media (min-width: 900px) {
+  .stack__head {
+    grid-template-columns: 1fr 2fr 1fr;
+    align-items: end;
+  }
+}
+
+.stack__kicker,
+.stack__group-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.stack__title {
+  font-size: clamp(2.6rem, 5vw, 4.5rem);
   font-weight: 700;
   line-height: 0.92;
   letter-spacing: -0.045em;
 }
 
-.home__mask {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.08em; /* keep descenders inside the reveal mask */
-}
-
-.home__line {
-  display: block;
-}
-
-.home__stack {
-  grid-area: stk;
-  align-self: end;
-  justify-self: end;
-  padding-bottom: 0.9rem;
-  text-align: right;
-  white-space: nowrap;
-}
-
-.home__now {
-  grid-area: now;
-  align-self: start;
-  max-width: 15rem;
+.stack__intro {
+  max-width: 24rem;
+  line-height: 1.5;
   color: var(--muted);
 }
 
-/* the counts as overlapping circles, like festival dates on a poster */
-.home__counts {
-  grid-area: cnt;
-  align-self: start;
+.stack__rule {
+  height: 2px;
+  background: var(--ink);
+  transform-origin: 0 50%;
 }
 
-.home__counts ul {
-  display: flex;
-}
-
-.home__count {
+.stack__groups {
   display: grid;
-  place-items: center;
-  width: 3.1rem;
-  height: 3.1rem;
-  margin-right: -0.45rem;
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  text-transform: none;
-  background: var(--background);
-  border: 2px solid var(--ink);
-  border-radius: 50%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.4rem 1.5rem;
+  padding-top: 1.4rem;
 }
 
-.home__counts p {
-  margin-top: 0.45rem;
+@media (min-width: 900px) {
+  .stack__groups {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 }
 
-.home__ctas {
-  grid-area: cta;
-  display: flex;
-  flex-wrap: wrap;
-  align-self: end;
-  gap: 0.8rem;
+.stack__group ul {
+  display: grid;
+  gap: 0.15rem;
+  margin-top: 0.9rem;
 }
 
-.home__cta {
-  padding: 0.8rem 1.3rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  border: 2px solid var(--ink);
-  background: var(--background);
-  transition: background 0.15s ease, color 0.15s ease;
+.stack__tool {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.1rem 0;
+  font-size: clamp(1.15rem, 1.6vw, 1.45rem);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  text-align: left;
+  color: var(--foreground);
+  transition: opacity 0.25s cubic-bezier(0.6, 0, 0.2, 1);
 }
 
-.home__cta--primary {
-  background: var(--ink);
-  color: var(--background);
+/* while one tool is pointed at, the rest step back */
+.stack__groups:has(.stack__tool:hover, .stack__tool:focus-visible) .stack__tool:not(:hover, :focus-visible) {
+  opacity: 0.35;
 }
 
-.home__cta:hover {
-  background: var(--ink);
-  color: var(--background);
-}
-
-.home__cta--primary:hover {
-  background: var(--background);
-  color: var(--ink);
-}
-
-.home__cta:focus-visible,
-.board__row:focus-visible {
+.stack__tool:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 
-/* departure board: a flat list of the page's sections */
-.board {
-  grid-area: brd;
-  position: relative;
-  align-self: end;
-  font-variant-numeric: tabular-nums;
+.stack__icon {
+  flex: none;
+  align-self: center;
+  width: 0.75em;
+  height: 0.75em;
+  opacity: 0.55;
 }
 
-.board__head {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 0.5rem;
-  font-size: 0.78rem;
+.stack__count {
+  font-size: 0.55em;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.stack__inline {
+  margin: 0.2rem 0 0.5rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+@media (min-width: 900px) {
+  .stack__inline {
+    display: none;
+  }
+}
+
+.stack__caption {
+  min-height: 3rem;
+  margin-top: 3rem;
+  padding-top: 1rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+@media (max-width: 899px) {
+  .stack__caption {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stack__tool {
+    transition: none;
+  }
+}
+
+/* The studio (studio/shop/Shop.tsx): the record shop in first person, filling the screen below the header;
+   the shared game UI (HUD, title, dialog, list) keeps its city-* class names from the first edition. */
+.map-game {
+  height: 100vh;
+  height: 100svh;
+  padding-top: 4.4rem; /* the fixed header */
+  overflow: hidden;
+}
+
+.city {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #5c6278; /* while the scene loads (the shop sets its own) */
+  border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+.city__loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  color: #fbfbf8;
+}
+
+.city-hud {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  max-width: calc(100% - 2rem);
+  padding: 0.7rem 0.9rem 0.8rem;
+  color: var(--ink);
+  background: var(--background);
+  border: 2px solid var(--ink);
+  pointer-events: none;
+}
+
+.city-hud__kicker {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.city-hud__title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.city-hud__keys {
+  margin-top: 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.city-hud__keys kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  margin-right: 0.15rem;
+  padding: 0 0.25rem;
+  font-family: inherit;
+  font-size: 0.7rem;
+  border: 1.5px solid var(--ink);
+  border-bottom-width: 3px;
+}
+
+.city:focus {
+  outline: none;
+}
+
+.city-hud__quest {
+  margin-top: 0.55rem;
+  padding-top: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+/* the dialog box: Imam's talking portrait and the line being typed */
+.city-dialog {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1.25rem;
+  display: flex;
+  gap: 1rem;
+  width: min(46rem, calc(100% - 2rem));
+  margin-inline: auto;
+  padding: 0.9rem;
+  color: var(--ink);
+  background: var(--background);
+  border: 2px solid var(--ink);
+  outline: none;
+  animation: city-dialog-in 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes city-dialog-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+.city-dialog__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.city-dialog__kicker {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.city-dialog__text {
+  flex: 1;
+  min-height: 3.6em;
+  margin-top: 0.35rem;
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.city-dialog__caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.12em;
+  background: var(--ink);
+  animation: city-caret 0.6s steps(1) infinite;
+}
+
+@keyframes city-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+.city-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.city-dialog__count {
+  margin-right: auto;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.city-btn {
+  padding: 0.35rem 0.8rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--background);
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  cursor: pointer;
+}
+
+.city-btn--ghost {
+  color: var(--ink);
+  background: transparent;
+}
+
+.city-btn:hover,
+.city-btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* the portrait: the photo, a dark mouth under the smile line, and the chin cut out on top of it,
+   which drops while he talks */
+.city-portrait {
+  position: relative;
+  flex: none;
+  width: 6rem;
+  aspect-ratio: 320 / 382;
+  align-self: center;
+  background: var(--tint-1);
+  border: 2px solid var(--ink);
+  overflow: hidden;
+}
+
+.city-portrait__face,
+.city-portrait__jaw,
+.city-portrait__mouth {
+  position: absolute;
+  inset: 4px;
+}
+
+.city-portrait__face,
+.city-portrait__jaw {
+  background: url("/assets/img/band-head.webp") center / 100% 100% no-repeat;
+}
+
+/* the open mouth: a band that follows the smile line, hidden under the chin until it drops */
+.city-portrait__mouth {
+  background: #2b1414;
+  clip-path: polygon(28% 65.5%, 50% 68.5%, 72% 65.5%, 72% 72%, 50% 75%, 28% 72%);
+}
+
+.city-portrait__jaw {
+  clip-path: polygon(28% 65.5%, 50% 68.5%, 72% 65.5%, 75% 80%, 64% 93%, 50% 96%, 36% 93%, 25% 80%);
+}
+
+.city-portrait.is-talking .city-portrait__jaw {
+  animation: city-jaw 0.5s linear infinite;
+}
+
+@keyframes city-jaw {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20% {
+    translate: 0 5%;
+  }
+  35% {
+    translate: 0 1.5%;
+  }
+  55% {
+    translate: 0 6%;
+  }
+  75% {
+    translate: 0 2%;
+  }
+}
+
+@media (max-width: 560px) {
+  .city-dialog {
+    bottom: 0.75rem;
+    gap: 0.7rem;
+    padding: 0.7rem;
+  }
+
+  .city-portrait {
+    width: 4.2rem;
+    align-self: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .city-dialog,
+  .city-portrait.is-talking .city-portrait__jaw,
+  .city-dialog__caret {
+    animation: none;
+  }
+}
+
+.city-hud__list {
+  margin-top: 0.5rem;
+  padding: 0.25rem 0.55rem;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: transparent;
+  border: 1.5px solid var(--ink);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.city-hud__list:hover,
+.city-hud__list:focus-visible {
+  color: var(--background);
+  background: var(--ink);
+  outline: none;
+}
+
+/* the opening screen: the title card over the dimmed scene, its menu set as signs */
+/* flex (not grid) so the sheets' max-height has a definite box to measure against and they scroll
+   inside the city instead of running off its bottom */
+.city-title,
+.city-list {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: color-mix(in srgb, var(--blue) 45%, transparent);
+}
+
+.city-title__card {
+  width: min(30rem, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 1.4rem 1.5rem 1.5rem;
+  color: var(--ink);
+  background: var(--background);
+  border: 2px solid var(--ink);
+  animation: city-dialog-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.city-title__kicker {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.city-title__name {
+  margin-top: 0.3rem;
+  font-size: clamp(2.6rem, 7vw, 3.6rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
   text-transform: uppercase;
+}
+
+.city-title__sub {
+  margin-top: 0.2rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.city-title__lede {
+  margin-top: 0.8rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.city-title__menu {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 1.2rem;
+}
+
+/* a directional road sign: a plate with an arrow-shaped end */
+.city-sign {
+  position: relative;
+  min-width: 15rem;
+  padding: 0.55rem 2.2rem 0.55rem 0.9rem;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: left;
+  color: var(--paper);
+  background: var(--blue);
+  clip-path: polygon(0 0, calc(100% - 1.1rem) 0, 100% 50%, calc(100% - 1.1rem) 100%, 0 100%);
+  cursor: pointer;
+  transition: translate 0.2s cubic-bezier(0.6, 0, 0.2, 1), background-color 0.2s ease;
+}
+
+.city-sign::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1.5px solid var(--paper);
+  clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 50%, calc(100% - 1rem) 100%, 0 100%);
+  pointer-events: none;
+}
+
+.city-sign--go {
+  background: #1f7a4d; /* the green of a direction sign */
+}
+
+.city-sign--plain {
+  min-width: 0;
+  color: var(--ink);
+  background: var(--tint-2);
+}
+
+.city-sign--plain::before {
+  border-color: var(--ink);
+}
+
+.city-sign:hover,
+.city-sign:focus-visible {
+  translate: 0.4rem 0;
+  outline: none;
+}
+
+.city-sign:focus-visible::after {
+  content: "◂";
+  position: absolute;
+  right: -1.4rem;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.city-title__keys {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 1rem;
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  font-size: 0.8rem;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+.city-title__keys dt {
+  font-weight: 700;
+}
+
+/* the list of records: a sheet over the scene */
+.city-list__sheet {
+  display: flex;
+  flex-direction: column;
+  width: min(40rem, 100%);
+  max-height: 100%;
+  color: var(--ink);
+  background: var(--background);
+  border: 2px solid var(--ink);
+  animation: city-dialog-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.city-list__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8rem 1rem;
   border-bottom: 2px solid var(--ink);
 }
 
-.board__clock {
-  font-variant-numeric: tabular-nums;
-}
-
-.board__row {
-  display: grid;
-  grid-template-columns: 2rem 1fr auto 5.5rem;
-  align-items: baseline;
-  gap: 0.8rem;
-  width: 100%;
-  padding: 0.6rem 0.2rem;
-  text-align: left;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  border-bottom: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.board__row:hover {
-  background: var(--ink);
-  color: var(--background);
-}
-
-.board__no {
-  color: inherit;
-  opacity: 0.6;
-}
-
-.board__to {
-  font-size: 1.05rem;
+.city-list__title {
+  font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
+}
+
+.city-list__items {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.city-list__items li + li {
+  border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+}
+
+.city-list__item {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr auto;
+  gap: 0.8rem;
+  align-items: start;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.city-list__item:hover,
+.city-list__item:focus-visible {
+  background: var(--tint-1);
+  outline: none;
+}
+
+.city-list__item:focus-visible {
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+
+.city-list__no {
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.city-list__main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.city-list__tag {
+  align-self: flex-start;
+  padding: 0.05rem 0.35rem;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--background);
+  background: var(--ink);
+}
+
+.city-list__name {
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.city-list__banner {
+  font-family: var(--font-shantell), Arial, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.city-list__meta {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
   white-space: nowrap;
 }
 
-.board__info {
-  opacity: 0.7;
+.city-list__met {
+  color: var(--ink);
 }
 
-.board__status {
-  justify-self: end;
-  opacity: 0.7;
-}
+@media (max-width: 560px) {
+  .city-list__item {
+    grid-template-columns: 1.8rem 1fr;
+  }
 
-.board__status--now {
-  opacity: 1;
-  animation: board-blink 1.2s steps(2) infinite;
-}
+  .city-list__meta {
+    grid-column: 2;
+  }
 
-@keyframes board-blink {
-  50% {
-    opacity: 0.25;
+  .city-sign {
+    min-width: 0;
+    width: 100%;
   }
 }
 
-/* platform with the bench, the dashed safety line and the rail */
-.home__platform {
-  position: relative;
-  pointer-events: none; /* decoration only */
-  height: clamp(6rem, 17vh, 9.5rem);
-  background: var(--land-edge);
-  border-top: 4px solid var(--ink);
-}
-
-.home__platform::before {
-  content: "";
-  position: absolute;
-  top: 0.9rem;
-  left: 0;
-  right: 0;
-  border-top: 5px dashed color-mix(in srgb, var(--ink) 45%, transparent);
-}
-
-.home__platform::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1.6rem;
-  border-block: 4px solid var(--ink);
-  background: var(--background) repeating-linear-gradient(90deg, transparent 0 21px, var(--ink) 21px 24px);
-}
-
-/* under the headline column, clear of the board on short screens */
-.home__bench {
-  position: absolute;
-  left: min(44%, calc((100% - 80rem) / 2 + 36rem));
-  bottom: calc(100% - 1.6rem);
-  width: clamp(9rem, 15vw, 13rem);
-}
-
-.home__doodle {
-  position: absolute;
-  left: 18%;
-  bottom: 52%;
-  width: 62%;
-  height: auto;
-  overflow: visible;
-}
-
-.home__bench-seat {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.home__hint {
-  position: absolute;
-  left: max(1.5rem, calc((100% - 80rem) / 2 + 1.5rem));
-  top: 2.1rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--foreground);
-}
-
-@media (max-width: 1023px) {
-  .home__inner {
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas:
-      "kick who"
-      "ttl  ttl"
-      "now  dood"
-      "cnt  stk"
-      "cta  cta"
-      "brd  brd";
-    grid-template-rows: none;
-    align-content: start;
-    gap: 1.1rem 1rem;
-    padding-top: 6rem;
+@media (prefers-reduced-motion: reduce) {
+  .city-title__card,
+  .city-list__sheet {
+    animation: none;
   }
 
-  .home__stack {
-    align-self: center;
-    padding-bottom: 0;
-  }
-
-  .home__bench {
-    left: auto;
-    right: 1.5rem;
-  }
-
-  .board__row {
-    grid-template-columns: 1.6rem 1fr auto;
-    padding: 0.5rem 0.2rem;
-  }
-
-  .board__info {
-    display: none;
+  .city-sign {
+    transition: none;
   }
 }
 
-@media (max-width: 640px) {
-  .home__inner {
-    gap: 0.9rem 0.8rem;
-    padding-top: 5.6rem;
-  }
-
-  .home__title {
-    font-size: clamp(2.6rem, 13.5vw, 3.6rem);
-  }
-
-  .home__counts,
-  .home__stack {
-    display: none;
-  }
-
-  .home__cta {
-    padding: 0.6rem 0.95rem;
-    font-size: 0.78rem;
-  }
-
-  .board__row {
-    padding: 0.42rem 0.2rem;
-  }
-
-  .board__to {
-    font-size: 0.9rem;
-  }
-
-  .home__bench {
-    display: none;
-  }
-
-  /* on narrow screens the doodle stands beside the "currently at" line */
-  .home__doodle-narrow {
-    grid-area: dood;
-    justify-self: end;
-    align-self: center;
-    width: 4.2rem;
-    height: auto;
-    margin: -0.6rem 0 -0.8rem;
-    overflow: visible;
-    pointer-events: none;
-  }
-}
-
-/* Intro -> map card flip (driven by ScrollTrigger in IntroMapFlip) */
-.flip-stage {
-  height: 100vh;
-  height: 100svh;
-  perspective: 1800px;
-  overflow: hidden;
-}
-
-.flip-card {
-  --edge: 0; /* 0 = full-bleed, 1 = visible card edge mid-flip */
-  position: relative;
-  height: 100%;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-
-.flip-face {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) calc(var(--edge) * 45%), transparent);
-  border-radius: calc(var(--edge) * 28px);
-}
-
-.flip-face--front {
-  background: var(--background);
-}
-
-.flip-face--back {
-  background: var(--background);
-  transform: rotateY(180deg);
-}
-
-/* Bekasi project map: full-bleed; pans sideways where "cover" would crop too much */
-.map-viewport {
-  position: absolute;
-  inset: 0;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-}
-
-.map-viewport::-webkit-scrollbar {
-  display: none;
-}
-
-.map-canvas {
-  width: 100%;
-  height: 100%;
-}
-
-.map-label__swipe {
-  display: none;
-}
-
-@media (max-aspect-ratio: 13/10) {
-  .map-canvas {
-    width: auto;
-    aspect-ratio: 1600 / 1000;
-  }
-
-  .map-label__swipe {
-    display: inline;
-  }
-}
-
-.map-label {
-  position: absolute;
-  left: 1.25rem;
-  bottom: 1.25rem;
-  z-index: 6;
-  padding: 0.55rem 0.9rem 0.6rem;
-  background: var(--wall);
-  color: var(--foreground);
-  border: 2px solid var(--ink);
-  pointer-events: none;
-}
-
-.map-label__title {
-  font-size: 1.4rem;
-  line-height: 1;
-}
-
-.map-label__hint {
-  font-size: 0.72rem;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.landmark {
-  outline: none;
-}
-
-.landmark__lift {
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  transition: transform 0.2s ease;
-}
-
-.landmark:hover .landmark__lift,
-.landmark:focus-visible .landmark__lift,
-.landmark[data-selected="true"] .landmark__lift {
-  transform: translateY(-10px);
-}
-
-.landmark__hit {
-  fill: transparent;
-  stroke: transparent;
-  stroke-width: 4;
-  stroke-dasharray: 12 10;
-}
-
-.landmark:focus-visible .landmark__hit,
-.landmark[data-selected="true"] .landmark__hit {
-  stroke: var(--ink);
-}
-
-/* Big doodle hand reaching into the map (positioned/rotated by GSAP, origin = fingertip) */
-.map-hand {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 5;
-  pointer-events: none;
-  transform-origin: 0 0;
-}
-
-.map-hand svg {
-  display: block;
-  overflow: visible;
-}
-
-/* Project summary card: docked beside the map on desktop, bottom sheet on mobile */
-.project-card {
-  position: absolute;
-  top: 50%;
-  z-index: 10;
-  width: min(380px, 40%);
-  max-height: calc(100% - 9rem);
-  overflow-y: auto;
-  padding: 1.25rem 1.4rem 1.4rem;
-  background: var(--wall);
-  color: var(--foreground);
-  border: 2px solid var(--ink);
-  transform: translateY(-40%);
-  animation: project-card-in 0.22s ease-out;
-}
-
-.project-card--right {
-  right: 2.5rem;
-}
-
-.project-card--left {
-  left: 2.5rem;
-}
-
-@keyframes project-card-in {
+@keyframes map-fade {
   from {
     opacity: 0;
-    transform: translateY(-36%) rotate(-1.5deg) scale(0.96);
   }
 }
 
-.project-card__close {
-  position: absolute;
-  top: 0.6rem;
-  right: 0.8rem;
-  font-size: 1.6rem;
-  line-height: 1;
-  color: var(--foreground);
-}
-
-.project-card__meta,
-.project-card__context {
-  font-size: 0.75rem;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.project-card__title {
-  margin: 0.35rem 0 0.25rem;
-  padding-right: 1.5rem;
-  font-size: 2rem;
-  line-height: 1;
-  outline: none;
-}
-
-.project-card__summary {
-  margin: 0.8rem 0;
-  font-size: 0.95rem;
-  line-height: 1.55;
-}
-
-.project-card__stack {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
-.project-card__stack li {
-  padding: 0.15rem 0.55rem;
-  font-size: 0.75rem;
-  border: 2px solid var(--ink);
-  background: var(--background);
-}
-
-.project-card__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1rem;
-  margin-top: 1rem;
-  font-size: 0.85rem;
-}
-
-.project-card__links a {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
-}
-
-@media (max-width: 768px) {
-  .project-card {
-    top: auto;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    width: auto;
-    max-height: 62%;
-    border-width: 2px 0 0;
-    transform: none;
-    animation-name: project-sheet-in;
-  }
-}
-
-@keyframes project-sheet-in {
+@keyframes map-slide {
   from {
-    transform: translateY(100%);
+    translate: 100% 0;
   }
 }
 
-/* Tech stack panel: sits left of the stage; the camera pans to it after the map */
-.tech-panel {
-  will-change: transform; /* slides in with the camera pan */
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -100%;
-  width: 100%;
-  overflow: hidden; /* keeps the waiting train out of view until the pan */
-  background: var(--background);
-}
-
-/* Scrolls on its own below the rail (which stays put, lined up with the map's rail) */
-.tech-section {
-  position: absolute;
-  inset: calc(var(--rail-top, 7.25rem) + var(--rail-gap, 1.5rem) + 0.5rem) 0 0 0;
-  overflow-y: auto;
-  padding: 2.5rem 1.5rem 2rem max(1.5rem, calc(var(--rail-x, 28px) + 2.75rem)); /* clear the bend */
-  scrollbar-width: none;
-}
-
-/* The bend from the tech panel rail down to the education line (paths drawn by IntroMapFlip) */
-.tech-bend {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.tech-bend__rails {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 4;
-}
-
-.tech-bend__ties {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: calc(var(--rail-gap, 16px) + 12px);
-  stroke-dasharray: 3 calc(var(--tie-gap, 24px) - 3px);
-}
-
-/* --rail-top / --rail-gap / --tie-gap are set by IntroMapFlip from the map's scale */
-.tech-rail {
-  position: absolute;
-  top: calc(var(--rail-top, 7.25rem) - 2px);
-  left: var(--bend-start, 0); /* ends where the bend down begins */
-  right: 0;
-  height: calc(var(--rail-gap, 1.5rem) + 4px);
-  border-block: 4px solid var(--ink);
-  background: repeating-linear-gradient(
-    90deg,
-    transparent 0 calc(var(--tie-gap, 24px) - 3px),
-    var(--ink) calc(var(--tie-gap, 24px) - 3px) var(--tie-gap, 24px)
-  );
-}
-
-/* The travelling KRL (sized/positioned by IntroMapFlip); hidden until it takes over from the map's train */
-.stage-train {
-  will-change: transform;
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 4;
-  overflow: visible;
-  pointer-events: none;
-  visibility: hidden;
-  opacity: 0;
-}
-
-.tech-layout {
-  display: grid;
-  gap: 2rem;
-  max-width: 80rem;
-  margin: 0 auto;
-}
-
-@media (min-width: 1024px) {
-  .tech-layout {
-    grid-template-columns: 1fr 20rem;
-    align-items: center;
-  }
-}
-
-.tech-title {
-  font-size: clamp(2.6rem, 6vw, 5rem);
-  line-height: 0.95;
-  margin-bottom: 1.5rem;
-}
-
-.tech-cloud {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.1rem 1.3rem;
-}
-
-.tech-cloud > li {
-  transform: translateY(var(--dy)) rotate(var(--rot));
-}
-
-.tech-sticker {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.4rem;
-  width: 5.2rem;
-}
-
-.tech-sticker__badge {
-  display: grid;
-  place-items: center;
-  width: 3.9rem;
-  height: 3.9rem;
-  font-size: 1.8rem;
-  color: var(--ink);
-  background: var(--wall);
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  animation: tech-float var(--dur) ease-in-out var(--delay) infinite alternate;
-  transition: background 0.2s ease, scale 0.2s ease;
-}
-
-.tech-sticker:hover .tech-sticker__badge,
-.tech-sticker[aria-pressed="true"] .tech-sticker__badge {
-  background: var(--ink);
-  color: var(--background);
-  scale: 1.12;
-}
-
-.tech-sticker:focus-visible {
-  outline: none;
-}
-
-.tech-sticker:focus-visible .tech-sticker__badge {
-  outline: 2px solid var(--ink);
-  outline-offset: 4px;
-}
-
-.tech-sticker__label {
-  font-size: 0.7rem;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  text-align: center;
-  color: var(--muted);
-}
-
-@keyframes tech-float {
-  from {
-    transform: translateY(-6px) rotate(-3deg);
-  }
-  to {
-    transform: translateY(6px) rotate(3deg);
-  }
-}
-
-.tech-detail {
-  position: sticky; /* single-column layout: stays in view while the logos scroll */
-  bottom: 0.5rem;
-  padding: 1.25rem 1.4rem 1.4rem;
-  background: var(--wall);
-  border: 2px solid var(--ink);
-}
-
-.tech-detail__group,
-.tech-detail__label {
-  font-size: 0.75rem;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.tech-detail__name {
-  font-size: 2.2rem;
-  line-height: 1;
-  margin: 0.2rem 0 0.8rem;
-}
-
-.tech-detail__projects {
-  margin: 0.35rem 0 0.8rem;
-  font-size: 0.92rem;
-  line-height: 1.5;
-}
-
-.tech-detail__projects span {
-  font-family: var(--font-inter-tight), Arial, sans-serif;
-  font-weight: 700;
-  font-size: 1.05rem;
-  margin-right: 0.3rem;
-}
-
-.tech-detail__note {
-  font-size: 0.92rem;
-  line-height: 1.5;
-}
-
-@media (max-width: 640px) {
-  .tech-sticker {
-    width: 4.2rem;
-  }
-  .tech-sticker__badge {
-    width: 3.1rem;
-    height: 3.1rem;
-    font-size: 1.4rem;
-  }
-}
-
-/* Education: a vertical KRL line continuing from the bend under the tech stack */
-.timeline {
-  position: relative;
-  padding: 0 1.5rem 30vh max(1.5rem, calc(var(--rail-x, 28px) + 3rem));
-  overflow-x: clip; /* cards start offset to the right before they swing in; never widen the page */
-  background: var(--background);
-}
-
-.timeline__rail {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(var(--rail-x, 28px) - var(--rail-gap, 16px) / 2 - 4px);
-  width: calc(var(--rail-gap, 16px) + 8px);
-  border-inline: 4px solid var(--ink);
-  background: repeating-linear-gradient(
-    180deg,
-    transparent 0 calc(var(--tie-gap, 24px) - 3px),
-    var(--ink) calc(var(--tie-gap, 24px) - 3px) var(--tie-gap, 24px)
-  );
-}
-
-/* the stretch the train has already covered */
-.timeline__lit {
-  position: absolute;
-  inset: 0;
-  background: var(--ink);
-  opacity: 0.18;
-  transform-origin: top;
-  transform: scaleY(0); /* grows behind the train (TimelineSection) */
-}
-
-.timeline__train {
-  will-change: transform;
-  position: absolute;
-  top: 0;
-  left: calc(var(--rail-x, 28px) - var(--train-thick, 42px) / 2);
-  z-index: 2;
-  width: var(--train-thick, 42px);
-  height: var(--train-len, 244px);
-  overflow: visible;
-  pointer-events: none;
-}
-
-/* left-aligned to the section padding so markers can be placed on the rail from it */
-.timeline__header {
-  max-width: 64rem;
-  padding-top: 30vh;
-}
-
-.timeline__kicker {
-  font-size: 0.8rem;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.timeline__title {
-  font-size: clamp(3rem, 8vw, 6.5rem);
-  line-height: 0.9;
-}
-
-.timeline__stops {
-  max-width: 64rem;
-}
-
-.timeline__stop {
-  position: relative;
-  padding-top: 26vh;
-}
-
-/* station marker sits on the rail, level with the top of its card */
-.timeline__marker {
-  position: absolute;
-  top: calc(26vh + 0.6rem);
-  left: calc(var(--rail-x, 28px) - max(1.5rem, calc(var(--rail-x, 28px) + 3rem)) - 1.6rem);
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  width: 3.2rem;
-  height: 3.2rem;
-  font-size: 1.05rem;
-  letter-spacing: 0.04em;
-  background: var(--wall);
-  color: var(--foreground);
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  transition: background 0.25s ease, scale 0.25s ease;
-}
-
-.timeline__stop.is-reached .timeline__marker {
-  background: var(--ink);
-  color: var(--background);
-  scale: 1.12;
-}
-
-.timeline__card {
-  max-width: 36rem;
-  padding: 1.3rem 1.5rem 1.4rem;
-  background: var(--wall);
-  border: 2px solid var(--ink);
-}
-
-.timeline__period,
-.timeline__program {
-  font-size: 0.78rem;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.timeline__name {
-  margin: 0.25rem 0 0.2rem;
-  font-size: clamp(1.9rem, 3.5vw, 2.6rem);
-  line-height: 1;
-}
-
-.timeline__points {
-  margin-top: 0.8rem;
-  padding-left: 1.1rem;
-  list-style: disc;
-  font-size: 0.95rem;
-  line-height: 1.55;
-}
-
-.timeline__points li + li {
-  margin-top: 0.35rem;
-}
-
-.timeline__terminus {
-  position: relative;
-  padding-top: 18vh;
-  font-size: clamp(1.6rem, 3vw, 2.2rem);
-}
-
-/* buffer stop at the end of the education rail */
-.timeline__rail::after {
-  content: "";
-  position: absolute;
-  left: -14px;
-  right: -14px;
-  bottom: 0;
-  height: 12px;
-  background: var(--ink);
-  border: 2px solid var(--ink);
-}
-
-/* Hobby: festival scene that zooms into the stage screen (FestivalSection) */
+/* Hobby: the festival scene, in the same thin line art as the map (FestivalSection) */
 .fest__stage {
   position: relative;
   height: 100vh;
@@ -1076,6 +1058,30 @@ body::after {
 .fest__scene {
   position: absolute;
   inset: 0;
+}
+
+/* the curtains: ink halves with folds, parted by the scroll (FestivalSection). Outside the page by
+   default, so without the animation (reduced motion) nothing covers the stage. */
+.fest__curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 50.5%;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 34px, color-mix(in srgb, var(--background) 22%, transparent) 34px 37px),
+    var(--ink);
+}
+
+.fest__curtain--l {
+  left: 0;
+  translate: -101% 0;
+}
+
+.fest__curtain--r {
+  right: 0;
+  translate: 101% 0;
 }
 
 /* sized and placed in px by FestivalSection */
@@ -1093,7 +1099,7 @@ body::after {
   z-index: 2;
   max-width: 24rem;
   padding: 1rem 1.3rem 1.2rem;
-  background: var(--wall);
+  background: var(--background);
   border: 2px solid var(--ink);
 }
 
@@ -1106,8 +1112,6 @@ body::after {
 .fest__kicker {
   font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -1124,27 +1128,6 @@ body::after {
   line-height: 1.5;
 }
 
-.fest__screen {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  visibility: hidden;
-  opacity: 0;
-  overflow-y: auto;
-  background: var(--wall);
-  scrollbar-width: none;
-}
-
-.fest__screen-inner {
-  max-width: 80rem;
-  margin: 0 auto;
-  padding: 6.5rem 1.5rem 3rem;
-}
-
-.fest__empty a {
-  text-decoration: underline;
-}
-
 /* record-player button (FestivalSection); the Spotify embed it controls stays out of sight */
 .vinyl {
   display: flex;
@@ -1152,7 +1135,7 @@ body::after {
   gap: 0.9rem;
   margin-top: 1rem;
   padding-top: 0.9rem;
-  border-top: 2px dashed var(--ink);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
 }
 
 .vinyl__button {
@@ -1315,161 +1298,6 @@ body::after {
   }
 }
 
-/* Medium articles as a festival line-up: big heading on the left, a numbered bill on the right */
-.setlist {
-  display: grid;
-  gap: 2rem;
-}
-
-@media (min-width: 900px) {
-  .setlist {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-    gap: 3rem;
-    align-items: start;
-  }
-
-  .setlist__head {
-    position: sticky;
-    top: 6.5rem;
-  }
-}
-
-.setlist__title {
-  margin-top: 0.4rem;
-  font-size: clamp(2.6rem, 5vw, 4.8rem);
-  font-weight: 700;
-  line-height: 0.92;
-  letter-spacing: -0.045em;
-}
-
-.setlist__note {
-  margin-top: 1rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.setlist__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 1.2rem;
-}
-
-.setlist__list {
-  border-top: 2px solid var(--ink);
-}
-
-.setlist__item {
-  display: grid;
-  grid-template-columns: 2.4rem 3.6rem minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 1rem;
-  padding: 1.1rem 0.4rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.setlist__item:hover,
-.setlist__item:focus-visible {
-  background: var(--ink);
-  color: var(--background);
-}
-
-.setlist__item:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
-}
-
-.setlist__no {
-  padding-top: 0.3rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  opacity: 0.6;
-}
-
-/* the date in a circle, like the festival days on a poster */
-.setlist__date {
-  display: grid;
-  place-items: center;
-  align-content: center;
-  width: 3.4rem;
-  height: 3.4rem;
-  font-size: 0.62rem;
-  font-weight: 600;
-  line-height: 1;
-  text-transform: uppercase;
-  border: 2px solid currentColor;
-  border-radius: 50%;
-}
-
-.setlist__date span {
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.setlist__body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  min-width: 0;
-}
-
-.setlist__name {
-  font-size: clamp(1.3rem, 2.2vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-}
-
-.setlist__excerpt {
-  display: -webkit-box;
-  overflow: hidden;
-  font-size: 0.9rem;
-  line-height: 1.5;
-  opacity: 0.75;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-
-.setlist__meta {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  opacity: 0.7;
-}
-
-.setlist__arrow {
-  padding-top: 0.2rem;
-  font-size: 1.3rem;
-  transition: translate 0.15s ease;
-}
-
-.setlist__item:hover .setlist__arrow {
-  translate: 4px 0;
-}
-
-@media (max-width: 640px) {
-  .setlist__item {
-    grid-template-columns: 3rem minmax(0, 1fr);
-    gap: 0.8rem;
-  }
-
-  .setlist__no,
-  .setlist__arrow {
-    display: none;
-  }
-
-  .setlist__date {
-    width: 3rem;
-    height: 3rem;
-  }
-}
-
 /* festival life (CSS only); everything gets busier while the song plays (.is-playing) */
 .fest-beam {
   transform-box: fill-box;
@@ -1483,10 +1311,6 @@ body::after {
 
 .fest-bulb {
   animation: fest-twinkle 1.4s steps(2) infinite;
-}
-
-.fest-note {
-  animation: fest-float 3s ease-in-out infinite;
 }
 
 .fest-speaker {
@@ -1516,20 +1340,6 @@ body::after {
   }
 }
 
-@keyframes fest-float {
-  0% {
-    translate: 0 0;
-    opacity: 0;
-  }
-  30% {
-    opacity: 1;
-  }
-  100% {
-    translate: 0 -70px;
-    opacity: 0;
-  }
-}
-
 @keyframes fest-thump {
   to {
     scale: 1.03;
@@ -1537,11 +1347,8 @@ body::after {
 }
 
 .fest-arm,
-.fest-flag,
-.fest-star,
 .fest-eq,
 .fest-banner,
-.fest-confetti,
 .drum-stick,
 .drum-head,
 .drum-cymbal,
@@ -1568,16 +1375,6 @@ body::after {
   animation: fest-twinkle 0.9s ease-in-out infinite;
 }
 
-.fest-flag {
-  transform-origin: 50% 0;
-  animation: fest-flutter 1.6s ease-in-out infinite alternate;
-}
-
-.fest-star {
-  transform-origin: 50% 50%;
-  animation: fest-star 2.4s ease-in-out infinite;
-}
-
 .fest-banner {
   transform-origin: 50% 0;
   animation: fest-banner 3s ease-in-out infinite alternate;
@@ -1593,18 +1390,68 @@ body::after {
   animation: fest-twinkle 1.2s steps(2) infinite;
 }
 
-.fest-haze {
-  animation: fest-haze 7s ease-in-out infinite alternate;
+/* negative mode is night: the festival's lights glow yellow */
+:root[data-theme="negative"] .fest-bulb,
+:root[data-theme="negative"] .fest-footlight {
+  fill: var(--lamp);
+  filter: drop-shadow(0 0 5px var(--lamp));
 }
 
-.fest-confetti {
-  transform-origin: 50% 50%;
-  animation: fest-confetti 4s linear infinite;
+:root[data-theme="negative"] .fest-beam {
+  fill: var(--lamp);
+  opacity: 0.16;
+}
+
+.fest-haze {
+  animation: fest-haze 7s ease-in-out infinite alternate;
 }
 
 .is-playing .fest-fan {
   animation-name: fest-jump;
   animation-duration: 0.52s;
+}
+
+/* some fans sway on their feet as well as bouncing */
+.fest-fan--sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation:
+    fest-bob 0.9s ease-in-out infinite alternate,
+    fest-sway-fan 2.6s ease-in-out infinite alternate;
+}
+
+.is-playing .fest-fan--sway {
+  animation-name: fest-jump, fest-sway-fan;
+  animation-duration: 0.52s, 1.3s;
+}
+
+/* the filmed stage flickers on phone screens; signs rock above the heads */
+.fest-flash-screen {
+  animation: fest-twinkle 1.6s steps(2) infinite;
+}
+
+.fest-sign {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: fest-sign 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes fest-sway-fan {
+  from {
+    rotate: -3deg;
+  }
+  to {
+    rotate: 3deg;
+  }
+}
+
+@keyframes fest-sign {
+  from {
+    rotate: -5deg;
+  }
+  to {
+    rotate: 5deg;
+  }
 }
 
 .is-playing .fest-arm {
@@ -1657,16 +1504,7 @@ body::after {
   animation: fest-thump 0.26s ease-out infinite alternate;
 }
 
-/* confetti would blow up into big blobs over the screen as the camera dives in */
-.fest-confetti-layer {
-  transition: opacity 0.25s ease;
-}
-
-.fest--zooming .fest-confetti-layer {
-  opacity: 0;
-}
-
-/* off-screen or while the camera zooms, the whole scene holds still (FestivalSection) */
+/* off-screen, the whole scene holds still (FestivalSection) */
 .fest--paused .fest-scene * {
   animation-play-state: paused;
 }
@@ -1696,27 +1534,6 @@ body::after {
   }
   72%,
   80% {
-    opacity: 1;
-  }
-}
-
-@keyframes fest-flutter {
-  from {
-    rotate: -9deg;
-  }
-  to {
-    rotate: 9deg;
-  }
-}
-
-@keyframes fest-star {
-  0%,
-  100% {
-    scale: 0.7;
-    opacity: 0.5;
-  }
-  50% {
-    scale: 1.1;
     opacity: 1;
   }
 }
@@ -1762,25 +1579,6 @@ body::after {
   }
 }
 
-@keyframes fest-confetti {
-  0% {
-    translate: 0 -40px;
-    rotate: 0deg;
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  85% {
-    opacity: 1;
-  }
-  100% {
-    translate: 30px 520px;
-    rotate: 540deg;
-    opacity: 0;
-  }
-}
-
 @keyframes drum-hit {
   from {
     rotate: -6deg;
@@ -1797,100 +1595,6 @@ body::after {
   to {
     rotate: 6deg;
   }
-}
-
-/* Article reader (/articles/[slug]) */
-.article {
-  max-width: 44rem;
-  margin: 0 auto;
-  padding: 7rem 1.5rem 5rem;
-}
-
-.article__back {
-  display: inline-block;
-  margin-bottom: 2rem;
-  font-size: 0.85rem;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.article__meta {
-  font-size: 0.8rem;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.article__title {
-  margin: 0.4rem 0 1rem;
-  font-size: clamp(2.6rem, 7vw, 4.6rem);
-  line-height: 0.95;
-}
-
-.article__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.article__tags li {
-  padding: 0.15rem 0.7rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  background: var(--wall);
-  border: 2px solid var(--ink);
-}
-
-.article__body {
-  margin-top: 2.4rem;
-  font-size: 1.12rem;
-  line-height: 1.8;
-}
-
-.article__body > * + * {
-  margin-top: 1.2rem;
-}
-
-.article__body blockquote {
-  padding: 0.9rem 1.2rem;
-  font-style: italic;
-  background: var(--wall);
-  border-left: 5px solid var(--roof);
-}
-
-.article__body ul,
-.article__body ol {
-  padding-left: 1.3rem;
-  list-style: disc;
-}
-
-.article__body img {
-  width: 100%;
-  height: auto;
-  border: 2px solid var(--ink);
-}
-
-.article__body figcaption {
-  margin-top: 0.5rem;
-  font-size: 0.85rem;
-  text-align: center;
-  color: var(--muted);
-}
-
-.article__body a {
-  text-decoration: underline;
-}
-
-.article__footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 3rem;
-  padding-top: 1.5rem;
-  border-top: 2px dashed var(--ink);
-  color: var(--muted);
 }
 
 /* Footer: the end of the line, a full-bleed block in the inverted colours. Swapping the tokens
@@ -1924,9 +1628,9 @@ body::after {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-template-areas:
-    "kick kick kick kick kick kick kick kick kick kick kick kick"
-    "ttl  ttl  ttl  ttl  ttl  ttl  ttl  ttl  ttl  dood dood dood"
-    "cnt  cnt  cnt  cnt  cnt  cnt  cnt  .    find find find find"
+    "kick kick kick kick kick kick kick kick rcpt rcpt rcpt rcpt"
+    "ttl  ttl  ttl  ttl  ttl  ttl  ttl  ttl  rcpt rcpt rcpt rcpt"
+    "cnt  cnt  cnt  cnt  cnt  cnt  dood dood rcpt rcpt rcpt rcpt"
     "bar  bar  bar  bar  bar  bar  bar  bar  bar  bar  bar  bar";
   gap: 2rem 1.5rem;
   max-width: 80rem;
@@ -1958,7 +1662,8 @@ body::after {
 
 .footer__title {
   grid-area: ttl;
-  font-size: clamp(3.2rem, 10vw, 9.5rem);
+  align-self: end;
+  font-size: clamp(3.2rem, 7.2vw, 7.5rem);
   font-weight: 700;
   line-height: 0.9;
   letter-spacing: -0.05em;
@@ -2003,8 +1708,7 @@ body::after {
   overflow-wrap: anywhere;
 }
 
-.footer__copy,
-.footer__links a {
+.footer__copy {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -2017,45 +1721,169 @@ body::after {
   transition: background 0.15s ease, color 0.15s ease;
 }
 
-.footer__copy:hover,
-.footer__links a:hover {
+.footer__copy:hover {
   background: var(--ink);
   color: var(--background);
 }
 
 .footer__copy:focus-visible,
-.footer__links a:focus-visible,
 .footer__email-link:focus-visible,
 .footer__top:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 
-.footer__find {
-  grid-area: find;
-  position: relative;
+/* the till: a slot, and the receipt printing out of it */
+.footer__till {
+  grid-area: rcpt;
+  align-self: start;
+  width: min(100%, 23rem);
+  justify-self: end;
 }
 
-.footer__links {
+.footer__slot {
+  position: relative;
+  z-index: 2;
+  width: calc(100% + 1.2rem);
+  height: 14px;
+  margin-left: -0.6rem;
+  background: #0e0b45;
+  border-radius: 7px;
+  box-shadow: inset 0 3px 5px rgb(0 0 0 / 0.6);
+}
+
+.footer__paper {
+  margin-top: -7px;
+  padding: 0 0.3rem 1.2rem;
+  overflow: hidden;
+}
+
+.receipt {
+  will-change: transform;
+  --z: 9px;
+  --background: var(--paper);
+  --ink: var(--blue);
+  position: relative;
+  padding: 1.6rem 1.3rem calc(var(--z) + 1.4rem);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--blue);
+  background: var(--paper);
+  /* the torn, zigzag bottom edge */
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--z)) 100%;
+}
+
+/* on the negative's paper footer, the slip is a shade off-white so it still reads as paper */
+:root[data-theme="negative"] .receipt {
+  background: #e9e7f5;
+}
+
+.receipt hr {
+  margin: 0.8rem 0;
+  border: 0;
+  border-top: 2px dashed color-mix(in srgb, var(--blue) 45%, transparent);
+}
+
+.receipt__shop {
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.receipt__meta {
+  margin-top: 0.3rem;
+  font-size: 0.66rem;
+  text-align: center;
+  opacity: 0.75;
+}
+
+.receipt__items {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.receipt__items li,
+.receipt__total {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.receipt__dots {
+  flex: 1;
+  border-bottom: 2px dotted color-mix(in srgb, var(--blue) 40%, transparent);
+}
+
+.receipt__total {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.receipt__label {
+  font-size: 0.66rem;
+  opacity: 0.75;
+}
+
+.receipt__pay {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.55rem;
-  margin-top: 0.9rem;
+  gap: 0.4rem 1rem;
+  margin-top: 0.5rem;
 }
 
-.footer__links svg {
-  font-size: 1.05em;
+.receipt__pay a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
 }
 
+.receipt__pay a:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.receipt__barcode {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  height: 2.6rem;
+  margin-top: 1.1rem;
+}
+
+.receipt__barcode i {
+  display: block;
+  background: currentColor;
+}
+
+.receipt__thanks {
+  margin-top: 0.7rem;
+  font-family: var(--font-shantell), sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+  text-transform: none;
+}
+
+/* stamped over the barcode, clear of the total */
 .footer__stamp {
-  display: inline-block;
-  margin-top: 1.6rem;
+  position: absolute;
+  bottom: 3.4rem;
+  right: 0.6rem;
   padding: 0.15rem 0.6rem;
+  color: var(--blue);
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
   font-family: var(--font-shantell), Arial, sans-serif;
   font-size: 1.25rem;
   font-weight: 700;
-  border: 3px double var(--ink);
-  transform: rotate(-8deg); /* transform, not `rotate`: GSAP keeps a transform tilt, wipes `rotate` */
+  border: 3px double var(--blue);
+  transform: rotate(-12deg); /* transform, not `rotate`: GSAP keeps a transform tilt, wipes `rotate` */
 }
 
 .footer__bar {
@@ -2092,7 +1920,7 @@ body::after {
       "kick dood"
       "ttl  ttl"
       "cnt  cnt"
-      "find find"
+      "rcpt rcpt"
       "bar  bar";
     gap: 1.4rem 1rem;
     padding-top: 3.5rem;
@@ -2101,6 +1929,11 @@ body::after {
   .footer__doodle {
     width: 5.5rem;
     margin-bottom: -2.2rem; /* stands on the headline's first line */
+  }
+
+  .footer__till {
+    justify-self: center;
+    margin-top: 1rem;
   }
 }
 
@@ -2119,32 +1952,8 @@ body::after {
   }
 }
 
-/* Inside the map the big doodle hand is the pointer (mouse only); elsewhere the native cursor */
-@media (pointer: fine) {
-  .map-section,
-  .map-section * {
-    cursor: none;
-  }
-
-  .map-hand {
-    z-index: 20; /* above the summary card so the fingertip stays visible */
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .landmark__lift,
-  .project-card,
-  .tech-sticker__badge {
-    transition: none;
-  }
-  .project-card,
-  .tech-sticker__badge,
-  .board__status--now {
-    animation: none;
-  }
-  .timeline__marker,
-  .setlist__item,
-  .setlist__arrow {
+  .site-header {
     transition: none;
   }
   .fest__stage .fest-scene *,
@@ -2156,69 +1965,7 @@ body::after {
   }
 }
 
-/* Navbar entrance */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fadeInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes fadeInRight {
-  from {
-    opacity: 0;
-    transform: translateX(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-.animate-fade-in-up {
-  animation: fadeInUp 0.8s ease-out;
-}
-
-.animate-fade-in-left {
-  animation: fadeInLeft 0.8s ease-out;
-}
-
-.animate-fade-in-right {
-  animation: fadeInRight 0.8s ease-out;
-}
-
-/* Button styles */
-.btn-outline {
-  border: 2px solid var(--text-primary);
-  padding: 0.75rem 1.5rem;
-  color: var(--text-primary);
-  background: transparent;
-  transition: all 0.3s ease;
-  font-size: 0.875rem;
-  letter-spacing: 0.05em;
-}
-
-.btn-outline:hover {
-  background: var(--text-primary);
-  color: var(--background);
-}
-
-/* Theme toggle: square outline button matching .btn-outline */
+/* Theme toggle: a small square outline button */
 .theme-toggle {
   display: inline-flex;
   align-items: center;
@@ -2244,9 +1991,1077 @@ body::after {
   rotate: 180deg;
 }
 
-.theme-toggle:focus-visible,
-.btn-outline:focus-visible {
+.theme-toggle:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 
+/* ── /studio, the record shop (first person) ───────────────────────────────────────────────────── */
+.shop {
+  background: #2d2b80; /* the wainscot, while the room loads */
+}
+
+.shop__stage {
+  position: absolute;
+  inset: 0;
+}
+
+.shop canvas {
+  touch-action: none;
+}
+
+/* a small ring in the middle of the view: what you're looking at */
+.shop-cross {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  translate: -50% -50%;
+  border: 2px solid #fbfbf8;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+}
+
+.shop-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 1.25rem;
+  translate: -50% 0;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #fbfbf8;
+  background: rgb(20 16 70 / 0.72);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* the touch stick: appears where the left thumb lands */
+.shop-stick {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.shop-stick::before,
+.shop-stick__knob {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+
+.shop-stick::before {
+  left: -56px;
+  top: -56px;
+  width: 112px;
+  height: 112px;
+  border: 2px solid rgb(251 251 248 / 0.7);
+  background: rgb(20 16 70 / 0.25);
+}
+
+.shop-stick__knob {
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+  background: rgb(251 251 248 / 0.85);
+}
+
+/* small screens: the title screen explains the controls, so the HUD keeps to the essentials */
+@media (max-width: 640px) {
+  .shop .city-hud__keys {
+    display: none;
+  }
+}
+
+.shop-cross.is-on {
+  width: 16px;
+  height: 16px;
+  background: rgb(251 251 248 / 0.25);
+  transition: width 0.15s, height 0.15s;
+}
+
+/* what you can do with the thing under the crosshair */
+.shop-prompt {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 1.4rem);
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--background);
+  border: 2px solid var(--ink);
+  white-space: nowrap;
+}
+
+.shop-prompt kbd,
+.shop-hint kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  padding: 0 0.25rem;
+  font: inherit;
+  font-size: 0.75rem;
+  border: 1.5px solid currentColor;
+}
+
+.shop-hint--held {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  pointer-events: auto;
+  white-space: normal;
+  max-width: calc(100% - 2rem);
+}
+
+.shop-hint__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.5rem;
+  font-weight: 700;
+  color: inherit;
+  border: 1.5px solid currentColor;
+  white-space: nowrap;
+}
+
+/* ── The record's sleeve notes: what opens when it's on the turntable ───────────────────────── */
+.rec-drawer {
+  --rec-bg: #120e3c;
+  --rec-fg: #f4f1ea;
+  --rec-line: rgb(244 241 234 / 0.16);
+  --rec-accent: #cfc9ff;
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  color: var(--rec-fg);
+  background: var(--rec-bg);
+  animation: rec-open 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes rec-open {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.rec-drawer__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem clamp(1rem, 4vw, 2.5rem);
+  border-bottom: 1px solid var(--rec-line);
+}
+
+.rec-drawer__now {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.rec-drawer__now-label,
+.rec-kicker,
+.rec-side__label,
+.rec-facts dt,
+.rec-runout__hint {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* fixed colours: the drawer is dark in both modes (--ink turns to paper in Negative) */
+.rec-drawer__close {
+  flex: none;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #1e1299;
+  background: #fbfbf8;
+}
+
+.rec-drawer__close:focus-visible,
+.rec-runout__next:focus-visible,
+.rec-links a:focus-visible {
+  outline: 2px solid var(--rec-accent);
+  outline-offset: 3px;
+}
+
+.rec-drawer__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 6vw, 5rem) 8rem;
+}
+
+.rec-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+}
+
+/* the sleeve takes 68% of its column; the record sliding out fills the rest */
+.rec-hero__art {
+  position: relative;
+  width: 68%;
+  aspect-ratio: 1;
+}
+
+.rec-hero__sleeve {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.45);
+}
+
+/* the record slides out of its sleeve and spins (33⅓) */
+.rec-hero__vinyl {
+  position: absolute;
+  inset: 3%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, #0d0d0d 0 2px, #1d1d1d 2px 4px);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.5);
+  translate: 42% 0;
+  animation:
+    rec-slide 0.9s cubic-bezier(0.23, 1, 0.32, 1) both,
+    rec-spin 1.8s linear infinite;
+}
+
+.rec-hero__vinyl img {
+  width: 34%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+@keyframes rec-slide {
+  from {
+    translate: 0 0;
+  }
+}
+
+@keyframes rec-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.rec-hero__title {
+  font-size: clamp(2rem, 4.6vw, 3.8rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  margin-top: 0.6rem;
+}
+
+.rec-hero__album {
+  margin-top: 1rem;
+  font-family: var(--font-shantell), sans-serif;
+  font-size: clamp(1.15rem, 2.2vw, 1.7rem);
+  font-weight: 700;
+  color: var(--rec-accent);
+}
+
+.rec-hero__sub {
+  margin-top: 0.8rem;
+  opacity: 0.8;
+}
+
+.rec-side {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding-top: 1rem;
+  border-top: 1px solid var(--rec-line);
+}
+
+.rec-notes {
+  max-width: 46rem;
+  margin-top: 1rem;
+  font-size: clamp(1.15rem, 2vw, 1.55rem);
+  line-height: 1.45;
+}
+
+.rec-tracks {
+  margin-top: 0.5rem;
+}
+
+.rec-tracks li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  padding: 0.8rem 0;
+  font-size: 1.1rem;
+  border-bottom: 1px solid var(--rec-line);
+}
+
+.rec-tracks__no {
+  font-weight: 700;
+  color: var(--rec-accent);
+}
+
+.rec-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1.25rem 2rem;
+  margin-top: 2.5rem;
+}
+
+.rec-facts dd {
+  margin-top: 0.3rem;
+  font-weight: 600;
+}
+
+.rec-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.rec-chips li {
+  padding: 0.3rem 0.7rem;
+  font-size: 0.9rem;
+  border: 1px solid rgb(244 241 234 / 0.4);
+}
+
+.rec-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.rec-links a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.rec-runout__next {
+  display: grid;
+  gap: 0.35rem;
+  width: 100%;
+  padding: 1.25rem 0 0;
+  color: inherit;
+  text-align: left;
+}
+
+.rec-runout__title {
+  font-size: clamp(1.6rem, 3.5vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1;
+  transition: translate 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.rec-runout__album {
+  font-family: var(--font-shantell), sans-serif;
+  font-weight: 700;
+  color: var(--rec-accent);
+}
+
+.rec-runout__next:hover .rec-runout__title {
+  translate: 0.5rem 0;
+}
+
+/* three bars bouncing beside "now playing" */
+.rec-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 0.9em;
+}
+
+.rec-eq i {
+  width: 3px;
+  height: 100%;
+  background: currentColor;
+  transform-origin: bottom;
+  animation: rec-eq 0.8s ease-in-out infinite alternate;
+}
+
+.rec-eq i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+
+.rec-eq i:nth-child(3) {
+  animation-delay: -0.55s;
+}
+
+@keyframes rec-eq {
+  from {
+    scale: 1 0.25;
+  }
+}
+
+@media (max-width: 720px) {
+  .rec-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding-right: 0;
+  }
+
+  .rec-hero__art {
+    width: 62%;
+  }
+
+  .rec-drawer__now-label {
+    display: none;
+  }
+}
+
+/* Spotify's player: docked under the drawer, or a strip in the corner while you browse */
+.shop-player {
+  position: absolute;
+  z-index: 7;
+}
+
+.shop-player--drawer {
+  left: 50%;
+  bottom: 1rem;
+  width: min(44rem, calc(100% - 2rem));
+  translate: -50% 0;
+}
+
+.shop-player--mini {
+  right: 1rem;
+  bottom: 1rem;
+  width: min(22rem, calc(100% - 2rem));
+  padding: 0.5rem;
+  color: var(--ink);
+  background: var(--background);
+  border: 2px solid var(--ink);
+}
+
+.shop-player__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.shop-player__label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.shop-player__stop {
+  flex: none;
+  padding: 0.15rem 0.5rem;
+  border: 1.5px solid currentColor;
+}
+
+.shop-player__embed iframe {
+  display: block;
+  border: 0;
+  border-radius: 12px;
+}
+
+@media (max-width: 640px) {
+  .shop-player--mini {
+    left: 1rem;
+    right: 1rem;
+    bottom: 0.75rem;
+    width: auto;
+  }
+
+  .shop.is-playing .shop-hint {
+    bottom: 9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rec-drawer,
+  .rec-hero__vinyl,
+  .rec-eq i {
+    animation: none;
+  }
+}
+
+/* ── The absurd doodles (doodles/Absurd.tsx): their small idle motions ──────────────────────── */
+.ab-drip {
+  animation: ab-drip 3.2s ease-in infinite;
+}
+
+@keyframes ab-drip {
+  0%,
+  55% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  100% {
+    translate: 0 16px;
+    opacity: 0;
+  }
+}
+
+.ab-waves path {
+  animation: ab-wave 1.8s ease-in-out infinite;
+}
+
+.ab-waves path:nth-child(2) {
+  animation-delay: 0.25s;
+}
+
+.ab-waves path:nth-child(3) {
+  animation-delay: 0.5s;
+}
+
+@keyframes ab-wave {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+.ab-leg {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: ab-step 0.9s ease-in-out infinite alternate;
+}
+
+.ab-leg--b {
+  animation-delay: -0.45s;
+}
+
+@keyframes ab-step {
+  from {
+    rotate: -9deg;
+  }
+  to {
+    rotate: 9deg;
+  }
+}
+
+.ab-thump circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ab-thump 0.45s ease-out infinite alternate;
+}
+
+@keyframes ab-thump {
+  to {
+    scale: 1.08;
+  }
+}
+
+.ab-nod {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: ab-nod 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes ab-nod {
+  from {
+    rotate: -3deg;
+  }
+  to {
+    rotate: 3deg;
+  }
+}
+
+.ab-notes {
+  animation: ab-note 2.6s ease-out infinite;
+}
+
+@keyframes ab-note {
+  from {
+    translate: 0 10px;
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    translate: 8px -24px;
+    opacity: 0;
+  }
+}
+
+/* off screen, a doodle's idle motion waits */
+.doodle.is-offscreen * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab-drip,
+  .ab-waves path,
+  .ab-leg,
+  .ab-thump circle,
+  .ab-nod,
+  .ab-notes {
+    animation: none;
+  }
+}
+
+
+/* ── The shop front (ShopfrontSection): the studio seen from the street, with the about note ── */
+.shopfront__stage {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.5rem;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 5.5rem 1.5rem 2rem;
+}
+
+.shopfront__kicker {
+  justify-self: start;
+  width: min(100%, 80rem);
+  margin: 0 auto;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* scaled on scroll: its own layer, so the hand-drawn filter isn't redrawn every frame */
+.shopfront__scene {
+  will-change: transform;
+  position: relative;
+  width: min(100%, 75rem, calc((100svh - 12rem) * 1.6667));
+  aspect-ratio: 1200 / 720;
+  container-type: inline-size;
+  color: var(--ink);
+}
+
+.shopfront__facade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.shopfront__ear {
+  position: absolute;
+  top: -9%;
+  left: 79%;
+  width: 12.5%;
+  height: auto;
+}
+
+.shopfront__sign {
+  position: absolute;
+  top: 7%;
+  left: 22%;
+  display: grid;
+  place-content: center;
+  width: 56%;
+  height: 12%;
+  font-size: 4.4cqw;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--background);
+}
+
+.shopfront__sign span {
+  margin-top: 0.5cqw;
+  font-size: 1cqw;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+.shopfront__window {
+  position: absolute;
+  top: 31%;
+  left: 8.6%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3cqw;
+  align-items: center;
+  width: 57%;
+  height: 60%;
+  padding: 2.4cqw;
+}
+
+/* the note taped to the glass */
+.shopfront__note {
+  position: relative;
+  padding: 1.6cqw 1.7cqw 1.2cqw;
+  background: var(--background);
+  border: 2px solid color-mix(in srgb, var(--ink) 35%, transparent);
+  box-shadow: 0.6cqw 0.8cqw 0 var(--tint-2);
+  rotate: -1.5deg;
+}
+
+.shopfront__note::before,
+.shopfront__note::after {
+  content: "";
+  position: absolute;
+  top: -1cqw;
+  width: 6cqw;
+  height: 1.8cqw;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+.shopfront__note::before {
+  left: 8%;
+  rotate: -6deg;
+}
+
+.shopfront__note::after {
+  right: 8%;
+  rotate: 5deg;
+}
+
+.shopfront__note-head {
+  font-size: 0.8cqw;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.shopfront__note-text {
+  margin-top: 0.7cqw;
+  font-size: 1.42cqw;
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+}
+
+.shopfront__note-sign {
+  margin-top: 0.5cqw;
+  font-family: var(--font-shantell), sans-serif;
+  font-size: 1.6cqw;
+  font-weight: 700;
+  text-align: right;
+}
+
+.shopfront__covers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1cqw 1.2cqw;
+  align-self: center;
+  padding: 0 1cqw;
+}
+
+/* each record leans on a little shelf */
+.shopfront__cover {
+  padding-bottom: 0.45cqw;
+  border-bottom: 0.3cqw solid var(--ink);
+}
+
+.shopfront__cover canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-shadow: 0.3cqw 0.4cqw 0 color-mix(in srgb, var(--ink) 25%, transparent);
+}
+
+.shopfront__cover:nth-child(3n + 1) {
+  rotate: -2deg;
+}
+
+.shopfront__cover:nth-child(4n + 2) {
+  rotate: 1.5deg;
+}
+
+/* the cactus waits on the pavement by the door */
+.shopfront__cactus {
+  position: absolute;
+  top: 86%;
+  left: 66.2%;
+  width: 5.2%;
+  height: auto;
+}
+
+.shopfront__doorway {
+  position: absolute;
+  top: 29.7%;
+  left: 72%;
+  width: 20%;
+  height: 69.2%;
+  perspective: 900px;
+}
+
+.shopfront__inside {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 5cqw;
+  color: var(--tint-2);
+}
+
+.shopfront__door {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18% 8% 16%;
+  background: var(--background);
+  border: 0.45cqw solid var(--ink);
+  transform-origin: left center;
+  backface-visibility: hidden;
+}
+
+/* the door's glass panel and its knob */
+.shopfront__door::before {
+  content: "";
+  position: absolute;
+  inset: 8% 12% 48%;
+  z-index: -1;
+  background: var(--tint-2);
+  border: 0.3cqw solid var(--ink);
+}
+
+.shopfront__door::after {
+  content: "";
+  position: absolute;
+  top: 58%;
+  right: 9%;
+  width: 1.3cqw;
+  aspect-ratio: 1;
+  background: var(--ink);
+  border-radius: 50%;
+}
+
+.shopfront__door {
+  isolation: isolate;
+}
+
+.shopfront__hours {
+  padding: 0.6cqw 0.9cqw;
+  font-size: 1.15cqw;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  text-transform: uppercase;
+  background: var(--background);
+  border: 0.2cqw solid var(--ink);
+  rotate: 4deg;
+}
+
+.shopfront__hours span {
+  display: block;
+  font-size: 0.7cqw;
+  font-weight: 600;
+  text-transform: none;
+}
+
+.shopfront__enter {
+  padding: 0.8cqw 1cqw;
+  font-size: 1.1cqw;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--background);
+  background: var(--ink);
+  transition: translate 0.25s cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+.shopfront__enter:hover {
+  translate: 0.3cqw 0;
+}
+
+.shopfront__enter:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* a phone: no facade drawing; the sign, the note, the covers and the door stack up */
+@media (max-width: 899px) {
+  .shopfront__scene {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    aspect-ratio: auto;
+    padding: 1.25rem;
+    background: var(--tint-1);
+    border: 3px solid var(--ink);
+  }
+
+  .shopfront__facade,
+  .shopfront__cactus {
+    display: none;
+  }
+
+  .shopfront__ear {
+    top: -2.2rem;
+    left: auto;
+    right: 0.5rem;
+    width: 4.5rem;
+  }
+
+  .shopfront__sign {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 1rem;
+    font-size: 2rem;
+    background: var(--ink);
+  }
+
+  .shopfront__sign span {
+    margin-top: 0.4rem;
+    font-size: 0.65rem;
+  }
+
+  .shopfront__window {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    width: auto;
+    height: auto;
+    padding: 0;
+  }
+
+  .shopfront__note {
+    padding: 1.25rem;
+  }
+
+  .shopfront__note-head {
+    font-size: 0.7rem;
+  }
+
+  .shopfront__note-text {
+    margin-top: 0.5rem;
+    font-size: 1.15rem;
+  }
+
+  .shopfront__note-sign {
+    font-size: 1.2rem;
+  }
+
+  .shopfront__covers {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.6rem;
+    padding: 0;
+  }
+
+  .shopfront__doorway {
+    position: static;
+    width: auto;
+    height: auto;
+    perspective: none;
+  }
+
+  .shopfront__inside {
+    display: none;
+  }
+
+  .shopfront__door {
+    position: static;
+    flex-direction: row;
+    padding: 1rem;
+    border-width: 3px;
+  }
+
+  .shopfront__door::before,
+  .shopfront__door::after {
+    display: none;
+  }
+
+  .shopfront__hours {
+    font-size: 0.8rem;
+  }
+
+  .shopfront__hours span {
+    font-size: 0.6rem;
+  }
+
+  .shopfront__enter {
+    padding: 0.7rem 0.9rem;
+    font-size: 0.95rem;
+  }
+}
+
+/* Stack as liner credits: the walking speaker on the rule, the eye vinyl, a fader per group */
+.stack {
+  position: relative;
+}
+
+.stack__eye {
+  position: absolute;
+  top: 5rem;
+  left: 1.5rem;
+  width: clamp(4.5rem, 8vw, 7rem);
+  height: auto;
+  rotate: 8deg;
+}
+
+.stack__rule-row {
+  position: relative;
+}
+
+.stack__walker {
+  will-change: transform;
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: clamp(3rem, 4.5vw, 4.25rem);
+  height: auto;
+}
+
+.stack__group {
+  position: relative;
+  padding-left: 1.1rem;
+}
+
+/* the fader: a slot down the group's side, its knob up at the group's level */
+.stack__fader {
+  position: absolute;
+  top: 0.2rem;
+  bottom: 0.2rem;
+  left: 0;
+  width: 2px;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+
+/* resting at the group's level (GSAP slides it up from the bottom on scroll) */
+.stack__knob {
+  position: absolute;
+  bottom: calc(var(--level, 0) * (100% - 8px));
+  left: -5px;
+  width: 12px;
+  height: 8px;
+  background: var(--ink);
+  border-radius: 2px;
+}
+
+@media (max-width: 899px) {
+  .stack__eye {
+    top: 3rem;
+    left: auto;
+    right: 1.5rem;
+    width: 4rem;
+  }
+}

@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: `%s — ${SITE.name}`,
   },
   description: SITE.description,
-  keywords: ["Imam Bahy", "Fullstack Developer", "Web Developer Indonesia", "Next.js", "Laravel", "Express", "TypeScript", "Portfolio"],
+  keywords: ["Imam Bahy", "Fullstack Software Engineer", "Web Developer Indonesia", "Next.js", "NestJS", "Go", "Laravel", "Express", "TypeScript", "Portfolio"],
   authors: [{ name: SITE.fullName, url: SITE.url }],
   creator: SITE.fullName,
   openGraph: {

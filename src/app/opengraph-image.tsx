@@ -1,8 +1,13 @@
 import { ImageResponse } from "next/og";
 import { SITE } from "@/lib/site";
+import { projects } from "@/data/projects";
+import { stack } from "@/data/stack";
+import { education } from "@/data/education";
+import { MELT_PATH } from "./components/doodles/paths";
 
-// Social preview card (1200x630), in the home page's style: the statement headline on paper with the
-// name as a small label, and the departure board as a flat list. Generated at build time by Next.
+// Social preview card (1200x630), in the home page's style: the hero as the record's sleeve, the
+// title and the role on the left, the cover (the melting record over the sea, the sticker, the
+// record peeking out) on the right. Generated at build time by Next.
 export const alt = `${SITE.fullName} — ${SITE.jobTitle}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -10,14 +15,6 @@ export const contentType = "image/png";
 const BLUE = "#1e1299";
 const PAPER = "#fbfbf8";
 const MUTED = "#646a78";
-
-const ROWS = [
-  ["01", "PROJECT MAP", "BOARDING"],
-  ["02", "TECH STACK", "ON TIME"],
-  ["03", "EDUCATION", "ON TIME"],
-  ["04", "FESTIVAL", "ON TIME"],
-  ["05", "CONTACT", "LAST STOP"],
-];
 
 // The site font (Inter Tight 600 and 700), fetched at build time as TTF (the image renderer can't
 // read woff2). If the fetch fails, the card still renders with the default font.
@@ -38,48 +35,51 @@ async function loadInterTight(): Promise<{ weight: 600 | 700; data: ArrayBuffer 
 
 export default async function OpengraphImage() {
   const fonts = await loadInterTight();
-  const label = { fontSize: 20, fontWeight: 600, letterSpacing: 0.4 } as const;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const small = { fontSize: 18, fontWeight: 600, letterSpacing: 0.5, textTransform: "uppercase" } as const;
   return new ImageResponse(
     (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-          background: PAPER,
-          color: BLUE,
-          padding: "56px 64px",
-          fontFamily: fonts.length ? "Inter Tight" : "sans-serif",
-        }}
-      >
-        <div style={{ display: "flex", justifyContent: "space-between", ...label }}>
-          <span style={{ color: MUTED }}>NOW BOARDING · PLATFORM 1</span>
-          <span>IMAM BAHY · FULLSTACK WEB DEVELOPER</span>
+      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: PAPER, color: BLUE, fontFamily: fonts.length ? "Inter Tight" : "sans-serif" }}>
+        {/* the back of the sleeve */}
+        <div style={{ position: "absolute", left: 64, top: 52, width: 600, display: "flex", flexDirection: "column" }}>
+          <span style={small}>{`${pad(projects.length)} tracks (projects) · ${pad(stack.length)} instruments (tools) · ${pad(education.length)} sessions`}</span>
+          <span style={{ ...small, color: MUTED, marginTop: 10 }}>LP · RJ-01 · 2023 — now</span>
+          <span style={{ marginTop: 34, fontSize: 132, fontWeight: 700, lineHeight: 0.86, letterSpacing: -6, textTransform: "uppercase" }}>Rekam</span>
+          <span style={{ fontSize: 132, fontWeight: 700, lineHeight: 0.86, letterSpacing: -6, textTransform: "uppercase" }}>Jejak</span>
+          <span style={{ marginTop: 34, fontSize: 30, fontWeight: 700, lineHeight: 1.05, letterSpacing: -0.6, textTransform: "uppercase" }}>Fullstack software engineer,</span>
+          <span style={{ fontSize: 30, fontWeight: 700, lineHeight: 1.05, letterSpacing: -0.6, textTransform: "uppercase" }}>shipping to production</span>
+          <span style={{ fontSize: 30, fontWeight: 700, lineHeight: 1.05, letterSpacing: -0.6, textTransform: "uppercase" }}>(occasionally on vibes)</span>
+          <span style={{ ...small, marginTop: 30 }}>{SITE.fullName}</span>
         </div>
-        <div style={{ display: "flex", flex: 1, alignItems: "flex-end", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", flexDirection: "column", fontSize: 116, fontWeight: 700, lineHeight: 0.92, letterSpacing: -5 }}>
-            <span>I build web apps</span>
-            <span>end to end.</span>
+        {/* the record, peeking out of the sleeve */}
+        <div style={{ position: "absolute", left: 830, top: 118, width: 400, height: 400, borderRadius: 200, background: "#1d1670", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ width: 120, height: 120, borderRadius: 60, background: "#dcd8ec", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 30, fontWeight: 700 }}>RJ</div>
+        </div>
+        {/* the cover */}
+        <div style={{ position: "absolute", left: 690, top: 100, width: 430, height: 430, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 22, background: PAPER, border: `4px solid ${BLUE}`, boxShadow: `14px 14px 0 #dcd8ec` }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase" }}>
+            <span>RJ-01</span>
+            <span>33⅓ RPM · Side A</span>
+          </div>
+          <svg width="290" height="277" viewBox="0 0 220 210" style={{ margin: "0 auto" }}>
+            <path d="M6 131 C70 128 150 133 214 130" fill="none" stroke={BLUE} strokeWidth="5" strokeLinecap="round" />
+            <path d={MELT_PATH} fill={BLUE} stroke={BLUE} strokeWidth="5" strokeLinejoin="round" />
+            <path d="M60 82 A50 50 0 0 1 160 82 M72 82 A38 38 0 0 1 148 82" fill="none" stroke={PAPER} strokeWidth="2.5" />
+            <circle cx="110" cy="82" r="20" fill="#dcd8ec" stroke={BLUE} strokeWidth="5" />
+            <circle cx="110" cy="82" r="4" fill={PAPER} />
+          </svg>
+          <svg width="382" height="50" viewBox="0 0 300 40">
+            <path d="M6 10 C40 2 60 18 96 10 S150 2 186 10 S250 18 294 8 M20 30 C54 22 76 38 110 30 S166 22 200 30 S256 38 284 28" fill="none" stroke={BLUE} strokeWidth="4" strokeLinecap="round" />
+          </svg>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase" }}>
+            <span>Imam Bahy</span>
+            <span>Rekam Jejak</span>
           </div>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", marginTop: 40 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", paddingBottom: 10, borderBottom: `3px solid ${BLUE}`, ...label }}>
-            <span>DEPARTURES</span>
-            <span>WIB</span>
-          </div>
-          <div style={{ display: "flex" }}>
-            {ROWS.map(([no, to, status]) => (
-              <div
-                key={no}
-                style={{ display: "flex", flexDirection: "column", flex: 1, padding: `12px 12px 0 ${no === "01" ? 0 : 14}px`, borderLeft: no === "01" ? "none" : `1px solid ${BLUE}33` }}
-              >
-                <span style={{ fontSize: 16, fontWeight: 600, opacity: 0.6 }}>{no}</span>
-                <span style={{ fontSize: 24, fontWeight: 700, marginTop: 4 }}>{to}</span>
-                <span style={{ fontSize: 15, fontWeight: 600, marginTop: 4, opacity: status === "BOARDING" ? 1 : 0.65 }}>{status}</span>
-              </div>
-            ))}
-          </div>
+        {/* the sticker on the shrink-wrap */}
+        <div style={{ position: "absolute", left: 1040, top: 150, width: 118, height: 118, borderRadius: 59, background: BLUE, color: PAPER, border: `4px solid ${PAPER}`, boxShadow: `0 0 0 3px ${BLUE}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 700, letterSpacing: 0.5, textTransform: "uppercase", transform: "rotate(12deg)" }}>
+          <span>Occasionally</span>
+          <span>vibe-coded</span>
         </div>
       </div>
     ),

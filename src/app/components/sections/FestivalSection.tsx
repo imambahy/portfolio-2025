@@ -1,14 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
-import FestivalScene, { FEST_SCREEN } from "../festival/FestivalScene";
-import SpotifyPlayer, {
-  type SpotifyController,
-} from "../festival/SpotifyPlayer";
+import FestivalScene from "../festival/FestivalScene";
+import SpotifyPlayer, { type SpotifyController } from "../festival/SpotifyPlayer";
 import { SiSpotify } from "react-icons/si";
-import { MEDIUM_PROFILE, formatDate, type ArticleSummary } from "@/lib/medium";
+import { announce } from "../nowPlaying";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,31 +13,43 @@ const SONG_URI = "spotify:track:6ChHqkDkzTeC0X7J4wIoCY"; // John Mayer — St. P
 const SONG_URL = "https://open.spotify.com/track/6ChHqkDkzTeC0X7J4wIoCY";
 const SCENE = { w: 1600, h: 1000 };
 const PORTRAIT_SPAN = 900; // scene units shown across a portrait screen
-const BEAT = { zoom: 0.3, open: 1.05, active: 1.45, end: 2.0 }; // timeline units, scrubbed by the pin
 
-// Hobby: the train's last stop is a music festival. Scrolling zooms into the stage screen, which opens
-// up into the setlist: the latest Medium articles, each linking to its reader page on this site.
-export default function FestivalSection({
-  articles,
-}: {
-  articles: ArticleSummary[];
-}) {
+// Hobby: off the clock, Imam is at a gig. A doodle festival with a lively crowd; the record button
+// plays the song through Spotify and the band (and the crowd) come alive.
+export default function FestivalSection() {
   const [playing, setPlaying] = useState(false);
+  // the header's "now playing" mark follows the song
+  useEffect(() => {
+    announce(playing ? "St. Patrick's Day, John Mayer" : null);
+    return () => announce(null);
+  }, [playing]);
   const [ready, setReady] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   // The record: opens the Spotify player and starts the song (the player must be visible to play,
   // so playback starts once the drawer has slid open); pressed again, it pauses and tucks it away.
+  // Spotify's play() always starts from the top, so it's sent once; after that it's pause/resume,
+  // and a second press while the drawer is still opening is ignored.
+  const started = useRef(false);
+  const pending = useRef(false);
   const onRecord = () => {
     const player = playerRef.current;
-    if (!player) return;
+    if (!player || pending.current) return;
     if (playing) {
       player.pause();
       setDrawerOpen(false);
       return;
     }
     setDrawerOpen(true);
-    window.setTimeout(() => player.togglePlay(), 350);
+    pending.current = true;
+    window.setTimeout(() => {
+      pending.current = false;
+      if (started.current) player.resume();
+      else {
+        started.current = true;
+        player.play();
+      }
+    }, 350);
   };
   const playerRef = useRef<SpotifyController | null>(null);
   const playingRef = useRef(false);
@@ -48,132 +57,65 @@ export default function FestivalSection({
   const stageRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const introRef = useRef<HTMLElement>(null);
-  const screenRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const stage = stageRef.current;
     const scene = sceneRef.current;
     const intro = introRef.current;
-    const screen = screenRef.current;
     const svg = scene?.querySelector("svg");
-    if (!stage || !scene || !intro || !screen || !svg) return;
+    if (!stage || !scene || !intro || !svg) return;
 
-    // Size and place the scene, and remember where the stage screen lands. Landscape: the scene covers
-    // the stage. Portrait: the middle 900 units (the whole stage) fill the width, anchored to the bottom;
-    // the sky colour fills the space above.
-    const rect = { x: 0, y: 0, w: 0, h: 0 };
+    // Size and place the scene. Landscape: it covers the stage. Portrait: the middle 900 units (the
+    // whole stage) fill the width, anchored to the bottom, with the sky colour above.
     const layout = () => {
       const W = stage.clientWidth;
       const H = stage.clientHeight;
       const portrait = W / H < 1;
-      const s = portrait
-        ? W / PORTRAIT_SPAN
-        : Math.max(W / SCENE.w, H / SCENE.h);
-      const offX = (W - SCENE.w * s) / 2;
-      const offY = portrait ? H - SCENE.h * s : (H - SCENE.h * s) / 2;
+      const s = portrait ? W / PORTRAIT_SPAN : Math.max(W / SCENE.w, H / SCENE.h);
       Object.assign(svg.style, {
         width: `${SCENE.w * s}px`,
         height: `${SCENE.h * s}px`,
-        left: `${offX}px`,
-        top: `${offY}px`,
-      });
-      Object.assign(rect, {
-        x: offX + FEST_SCREEN.x * s,
-        y: offY + FEST_SCREEN.y * s,
-        w: FEST_SCREEN.w * s,
-        h: FEST_SCREEN.h * s,
+        left: `${(W - SCENE.w * s) / 2}px`,
+        top: `${portrait ? H - SCENE.h * s : (H - SCENE.h * s) / 2}px`,
       });
     };
     layout();
+    const ro = new ResizeObserver(layout);
+    ro.observe(stage);
 
-    // The crowd, beams and lights repaint the whole scene every frame: run them only while the
-    // festival is on screen and the camera isn't zooming.
-    let zooming = false;
-    let onScreen = false;
-    const setLive = () =>
-      stage.classList.toggle("fest--paused", zooming || !onScreen);
-    const io = new IntersectionObserver(([entry]) => {
-      onScreen = entry.isIntersecting;
-      // the band stops when you walk away from the festival
-      if (!onScreen && playingRef.current) playerRef.current?.pause();
-      setLive();
-    });
+    // The crowd, lights and band repaint the scene every frame: run them only while a good part of
+    // the stage is on screen (not when its edge just peeks into the stack or the footer), and the
+    // band stops when you walk away from the festival altogether.
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        stage.classList.toggle("fest--paused", entry.intersectionRatio < 0.2);
+        if (!entry.isIntersecting && playingRef.current) playerRef.current?.pause();
+      },
+      { threshold: [0, 0.2] }
+    );
     io.observe(stage);
 
-    const mm = gsap.matchMedia();
-    mm.add(
-      {
-        motion: "(prefers-reduced-motion: no-preference)",
-        reduce: "(prefers-reduced-motion: reduce)",
-      },
-      (context) => {
-        const { reduce } = context.conditions as { reduce: boolean };
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: stage,
-            start: "top top",
-            end: () => `+=${window.innerHeight * BEAT.end * 1.4}`, // an unhurried dive into the screen
-            pin: true,
-            scrub: reduce ? true : 1,
-            invalidateOnRefresh: true,
-            onRefresh: layout,
-            onUpdate: (self) => {
-              const t = self.progress * tl.duration();
-              screen.inert = t < BEAT.active;
-              // composite the scene as one GPU layer while it zooms (smooth), not at rest (crisp)
-              const nowZooming = t > BEAT.zoom && t < BEAT.active;
-              if (nowZooming !== zooming) {
-                zooming = nowZooming;
-                scene.style.willChange = zooming ? "transform" : "auto";
-                stage.classList.toggle("fest--zooming", zooming);
-                setLive();
-              }
-            },
-          },
-        });
-
-        if (reduce) {
-          tl.to(intro, { autoAlpha: 0, duration: 0.4 }, BEAT.zoom).fromTo(
-            screen,
-            { autoAlpha: 0 },
-            { autoAlpha: 1, duration: 0.5 },
-            BEAT.open,
-          );
-        } else {
-          // the camera dives into the stage screen…
-          tl.to(intro, { autoAlpha: 0, y: -30, duration: 0.4 }, BEAT.zoom)
-            .to(
-              scene,
-              {
-                x: () => stage.clientWidth / 2 - (rect.x + rect.w / 2),
-                y: () => stage.clientHeight / 2 - (rect.y + rect.h / 2),
-                scale: () =>
-                  Math.max(
-                    stage.clientWidth / rect.w,
-                    stage.clientHeight / rect.h,
-                  ) * 1.04,
-                transformOrigin: () =>
-                  `${rect.x + rect.w / 2}px ${rect.y + rect.h / 2}px`,
-                ease: "power2.in",
-                duration: 1.1,
-              },
-              BEAT.zoom,
-            )
-            // …and once the (same-coloured) screen fills the view, the article list fades up on it
-            .fromTo(
-              screen,
-              { autoAlpha: 0 },
-              { autoAlpha: 1, ease: "power1.inOut", duration: 0.4 },
-              BEAT.open,
-            );
-        }
-        tl.to({}, { duration: BEAT.end - tl.duration() });
-      },
-    );
+    const ctx = gsap.context(() => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      // the intro card rises in as the festival arrives
+      gsap.from(intro, { y: 40, opacity: 0, duration: 1.1, ease: "expo.out", scrollTrigger: { trigger: stage, start: "top 60%", once: true } });
+      // with the scroll: the curtains part, then the stage lights come down onto the stage
+      const show = gsap.timeline({ scrollTrigger: { trigger: stage, start: "top 85%", end: "top 15%", scrub: 1 } });
+      show
+        .fromTo(".fest__curtain--l", { xPercent: 0 }, { xPercent: -101, ease: "power2.inOut", duration: 1 }, 0)
+        .fromTo(".fest__curtain--r", { xPercent: 0 }, { xPercent: 101, ease: "power2.inOut", duration: 1 }, 0)
+        .from(".fest-beam", { scaleY: 0, transformOrigin: "50% 0%", ease: "power2.out", duration: 0.5, stagger: 0.12 }, 0.5);
+      // and the crowd's rows drift at different speeds as the festival passes by (depth)
+      gsap.utils.toArray<SVGGElement>(".crowd-row").forEach((row) => {
+        const d = Number(row.dataset.depth);
+        gsap.fromTo(row, { y: 70 * d }, { y: -70 * d, ease: "none", scrollTrigger: { trigger: stage, start: "top bottom", end: "bottom top", scrub: 1 } });
+      });
+    }, stage);
 
     return () => {
+      ro.disconnect();
       io.disconnect();
-      mm.revert();
+      ctx.revert();
     };
   }, []);
 
@@ -186,15 +128,19 @@ export default function FestivalSection({
         <div ref={sceneRef} className="fest__scene">
           <FestivalScene />
         </div>
+        {/* stage curtains that part as the festival scrolls in (open by default: no motion, no curtains) */}
+        <div className="fest__curtain fest__curtain--l" aria-hidden="true" />
+        <div className="fest__curtain fest__curtain--r" aria-hidden="true" />
 
         <header ref={introRef} className="fest__intro">
-          <p className="fest__kicker">Hobby · last stop</p>
+          <p className="fest__kicker">(Live)</p>
           <h2 id="fest-title" className="fest__title">
-            Festival
+            I DO FEST
           </h2>
           <p className="fest__lede">
-            Off the clock I&apos;m at a gig, or writing. Press play and
-            I&apos;ll take the stage.
+            Off the clock I&apos;m on stage. Press play and the band starts:
+            the crowd&apos;s warmed up, the moon&apos;s melting, the speakers
+            walked here themselves.
           </p>
           {/* our own record-player button; the Spotify embed behind it does the streaming */}
           <div className="vinyl">
@@ -288,75 +234,6 @@ export default function FestivalSection({
           </div>
         </header>
 
-        <div ref={screenRef} className="fest__screen" inert>
-          <div className="fest__screen-inner setlist">
-            {/* the poster's line-up: a big heading on the left, the articles as a numbered bill */}
-            <header className="setlist__head">
-              <p className="fest__kicker">Setlist · Medium</p>
-              <h3 className="setlist__title">
-                My writing
-                <br />
-                on Medium
-              </h3>
-              <p className="setlist__note">
-                {articles.length} {articles.length === 1 ? "piece" : "pieces"} · latest first · read
-                them here
-              </p>
-              <div className="setlist__actions">
-                {playing && (
-                  <button type="button" className="btn-outline text-xs" onClick={onRecord}>
-                    Pause music
-                  </button>
-                )}
-                <a className="btn-outline text-xs" href={MEDIUM_PROFILE} target="_blank" rel="noopener noreferrer">
-                  Follow on Medium ↗
-                </a>
-              </div>
-            </header>
-
-            {articles.length > 0 ? (
-              <ol className="setlist__list">
-                {articles.map((a, i) => {
-                  const date = new Date(a.publishedAt);
-                  return (
-                    <li key={a.slug}>
-                      <Link href={`/articles/${a.slug}`} className="setlist__item">
-                        <span className="setlist__no" aria-hidden="true">
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
-                        <span className="setlist__date" aria-hidden="true">
-                          <span>{date.getUTCDate()}</span>
-                          {date.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" })}
-                        </span>
-                        <span className="setlist__body">
-                          <span className="setlist__name">{a.title}</span>
-                          <span className="setlist__excerpt">{a.excerpt}</span>
-                          <span className="setlist__meta">
-                            {formatDate(a.publishedAt)} · {a.readingMinutes} min read
-                            {a.tags.slice(0, 3).map((t) => (
-                              <span key={t}> · #{t}</span>
-                            ))}
-                          </span>
-                        </span>
-                        <span className="setlist__arrow" aria-hidden="true">
-                          →
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ol>
-            ) : (
-              <p className="fest__empty">
-                The stage is quiet right now — read everything on{" "}
-                <a href={MEDIUM_PROFILE} target="_blank" rel="noopener noreferrer">
-                  Medium
-                </a>
-                .
-              </p>
-            )}
-          </div>
-        </div>
       </div>
     </section>
   );

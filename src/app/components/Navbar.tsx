@@ -1,41 +1,23 @@
 import Link from "next/link";
 import ThemeToggle from "./ThemeToggle";
+import { HeaderAutoHide, HeaderClock, HeaderLinks, HeaderNowPlaying } from "./HeaderNav";
 
-// Fixed site header, shared by the home page and article pages.
+// Fixed site header in three small columns, like a printed masthead: name, section index, local time.
+// Shared by the home page and the other pages.
 export default function Navbar() {
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-sm border-b border-foreground/10">
-      <div className="max-w-7xl mx-auto px-6 py-4">
-        <nav className="flex justify-between items-center w-full">
-          {/* Left - Name */}
-          <Link
-            href="/"
-            className="text-sm animate-fade-in-left"
-          >
-            IMAM
-            <br />
-            BAHY
-          </Link>
-
-          {/* Center - Title */}
-          <div className="hidden sm:block text-sm animate-fade-in-up text-center">
-            FULLSTACK DEVELOPER
-            <br />
-            FOLIO // {new Date().getFullYear()}
-          </div>
-
-          {/* Right - Contact Button */}
-          <div className="animate-fade-in-right flex items-center gap-3">
-            <ThemeToggle />
-            <a
-              href="mailto:imambahyp@gmail.com"
-              className="btn-outline text-xs"
-            >
-              CONTACT
-            </a>
-          </div>
-        </nav>
+    <header className="site-header">
+      <Link href="/" className="site-header__name">
+        Imam Bahy Putra Susetyo
+        <span>Fullstack software engineer</span>
+      </Link>
+      <HeaderLinks />
+      <div className="site-header__right">
+        <HeaderNowPlaying />
+        <HeaderClock />
+        <ThemeToggle />
       </div>
+      <HeaderAutoHide />
     </header>
   );
 }

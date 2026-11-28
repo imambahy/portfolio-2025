@@ -1,7 +1,7 @@
-// Education timeline (stations on the KRL line below the tech stack), oldest first. Source: CV.
+// Education (the studies on the studio's archive shelves), oldest first. Source: CV.
 export type EducationStop = {
   id: string;
-  code: string; // KRL-style station code shown on the marker
+  code: string; // station code shown beside the station
   period: string;
   name: string;
   program: string;
@@ -51,7 +51,7 @@ export const education: EducationStop[] = [
     program: "Fullstack Web Development",
     points: [
       "Full-stack JavaScript and TypeScript: Next.js, Express, Prisma and PostgreSQL.",
-      "Mini project Eventify and final project Nginepin — both on the project map above.",
+      "Mini project Eventify and final project Nginepin — both in the studio's crates.",
     ],
   },
 ];
