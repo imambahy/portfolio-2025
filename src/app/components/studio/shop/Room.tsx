@@ -4,7 +4,7 @@ import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { cactus, ear, eyeVinyl, melt, type Ink } from "../../doodles/canvasDoodles";
-import { COUNTER, CRATE_TABLES, D, H, HX, HZ, KIT_SCALE, LAMPS, PIECES, TABLE_TOP, W, furniture, type CrateTable, type Piece } from "./layout";
+import { COUNTER, CRATE_TABLES, D, H, HX, HZ, KIT_SCALE, LAMPS, PIECES, TABLE_TOP, W, furniture, type CrateTable, type Piece } from "./floorPlan";
 
 // The shop's room: plank floor, cream walls over a deep blue wainscot, the glass shopfront with the
 // street outside, Kenney's furniture, and the pieces built here (the crate tables, the posters). Lit by the afternoon through the windows; in Negative mode it is night and the
