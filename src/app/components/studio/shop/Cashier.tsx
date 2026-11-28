@@ -5,7 +5,7 @@ import { useAnimations, useGLTF, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import type { Pose } from "./FirstPerson";
-import { CASHIER } from "./layout";
+import { CASHIER } from "./floorPlan";
 import type { Target } from "./Records";
 
 // Imam behind the counter: a Kenney mini character (CC0) whose head is hidden and replaced by his

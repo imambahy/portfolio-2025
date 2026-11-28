@@ -4,7 +4,7 @@ import { createPortal, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { STATIONS } from "../stations";
 import { coverTexture } from "./covers";
-import { CRATE_SLOTS, HX, HZ, SHELF_SLOTS, SHELF_TOPS, SLEEVE, type Slot } from "./layout";
+import { CRATE_SLOTS, HX, HZ, SHELF_SLOTS, SHELF_TOPS, SLEEVE, type Slot } from "./floorPlan";
 
 // The records: the career's twelve, face out where you can take them (projects in the crates,
 // studies on the archive shelves), the shop's anonymous stock around them (one instanced mesh of

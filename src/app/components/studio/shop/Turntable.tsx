@@ -3,7 +3,7 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { coverTexture } from "./covers";
-import { COUNTER, TURNTABLE } from "./layout";
+import { COUNTER, TURNTABLE } from "./floorPlan";
 import type { Target } from "./Records";
 
 // The turntable on the counter. Put a record on it and the platter spins up to 33⅓, the tonearm
