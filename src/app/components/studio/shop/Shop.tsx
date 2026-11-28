@@ -9,7 +9,7 @@ import TitleScreen, { type TitleCopy } from "../ui/TitleScreen";
 import Cashier from "./Cashier";
 import { shortName } from "./covers";
 import FirstPerson, { startPose, type Controls, type Move, type Pose } from "./FirstPerson";
-import { CASHIER, CASHIER_REACH, REACH, TURNTABLE } from "./layout";
+import { CASHIER, CASHIER_REACH, REACH, TURNTABLE } from "./floorPlan";
 import NowPlaying from "./NowPlaying";
 import RecordDrawer from "./RecordDrawer";
 import Records, { HeldRecord, SLOTS, targetKey, type Target } from "./Records";

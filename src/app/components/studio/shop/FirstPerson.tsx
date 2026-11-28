@@ -2,7 +2,7 @@
 import { useLayoutEffect, useMemo, type RefObject } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { EYE, START, canStand } from "./layout";
+import { EYE, START, canStand } from "./floorPlan";
 
 // You, in the shop: a camera at eye height. It walks with the keyboard or the left-thumb stick and
 // looks round with the mouse (pointer lock, or a drag), the arrow keys, or a drag on the right side
