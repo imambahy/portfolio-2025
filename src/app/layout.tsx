@@ -1,22 +1,14 @@
 import type { Metadata } from "next";
-import { Inter_Tight, Shantell_Sans } from "next/font/google";
+import { Bagel_Fat_One, Inter_Tight, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { themeInitScript } from "./theme";
-import DoodleDefs from "./components/DoodleDefs";
 import { SITE } from "@/lib/site";
 
-// The only typeface: a tight grotesque for headlines, body and the small data labels alike.
-const interTight = Inter_Tight({
-  variable: "--font-inter-tight",
-  subsets: ["latin"],
-});
-
-// Marker hand-lettering, only for text drawn inside the doodles (banners, signs, map labels).
-const shantell = Shantell_Sans({
-  variable: "--font-shantell",
-  subsets: ["latin"],
-  weight: "700", // the only weight drawn in the doodles; a single static file is much smaller
-});
+// Three faces: Bagel Fat One (chunky, round) for the big headings, Inter Tight for everything you
+// read, and a monospace for the small caps labels and numbers.
+const bagel = Bagel_Fat_One({ variable: "--font-bagel", subsets: ["latin"], weight: "400" });
+const interTight = Inter_Tight({ variable: "--font-inter-tight", subsets: ["latin"] });
+const mono = JetBrains_Mono({ variable: "--font-mono", subsets: ["latin"], weight: ["500", "700"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -51,12 +43,11 @@ export default function RootLayout({
 }>) {
   return (
     // suppressHydrationWarning: the init script may set data-theme before React hydrates.
-    <html lang="en" className={`${interTight.variable} ${shantell.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${bagel.variable} ${interTight.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="antialiased">
-        <DoodleDefs />
         {children}
       </body>
     </html>
