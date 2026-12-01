@@ -5,7 +5,8 @@ import Link from "next/link";
 import { gsap, SplitText } from "@/lib/gsap";
 import { STATIONS } from "@/data/records";
 
-// three.js loads once the studio is close, so the hero stays light
+// three.js and the room (~10 MB of models and textures) load on the visitor's first scroll, tap or
+// key press, not with the page, so the hero stays light
 const PreviewScene = dynamic(() => import("../studio/PreviewScene"), { ssr: false });
 
 // Section 02, the Vinyl Studio, seen from the home page: pinned while the camera glides through the
@@ -21,9 +22,13 @@ export default function StudioPreview() {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const soon = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "120% 0px" });
+    const WAKE = ["scroll", "wheel", "pointerdown", "keydown", "touchstart"] as const;
+    const wake = () => {
+      setNear(true);
+      WAKE.forEach((t) => window.removeEventListener(t, wake));
+    };
+    WAKE.forEach((t) => window.addEventListener(t, wake, { passive: true }));
     const seen = new IntersectionObserver(([e]) => setActive(e.isIntersecting));
-    soon.observe(el);
     seen.observe(el);
 
     const q = gsap.utils.selector(el);
@@ -35,7 +40,7 @@ export default function StudioPreview() {
           return;
         }
         const caps = q(".studio-preview__cap");
-        const splits = caps.map((cap) => SplitText.create(cap.querySelector(".studio-preview__title"), { type: "lines", mask: "lines", linesClass: "line" }));
+        const splits = caps.map((cap) => SplitText.create(cap.querySelector(".studio-preview__title"), { type: "lines", mask: "lines", linesClass: "line", aria: "none" }));
         gsap.set(caps.slice(1), { autoAlpha: 0 });
         const tl = gsap.timeline({
           scrollTrigger: {
@@ -75,7 +80,7 @@ export default function StudioPreview() {
       });
     }, el);
     return () => {
-      soon.disconnect();
+      WAKE.forEach((t) => window.removeEventListener(t, wake));
       seen.disconnect();
       ctx.revert();
     };

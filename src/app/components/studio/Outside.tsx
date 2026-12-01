@@ -117,5 +117,3 @@ export default function Outside({ wallX, z, y, night, open, music }: { wallX: nu
     </group>
   );
 }
-
-useTexture.preload(PANORAMA);

@@ -3,6 +3,8 @@ import { Suspense, useMemo } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import Room from "./Room";
+import StillShadows from "./StillShadows";
+import { maxDpr } from "./dpr";
 import { useNight } from "./useNight";
 
 // The home page's look into the studio: no walking, the camera glides along a fixed path as you
@@ -45,7 +47,7 @@ export default function PreviewScene({ progress, highlight, active }: { progress
       className="studio-preview__canvas"
       shadows
       frameloop={active ? "always" : "never"}
-      dpr={[1, 1.5]}
+      dpr={[1, maxDpr()]}
       camera={{ fov: 48, near: 0.05, far: 40, position: [2.4, 1.65, 0.9] }}
       gl={{ antialias: true }}
       onCreated={({ gl }) => {
@@ -56,6 +58,7 @@ export default function PreviewScene({ progress, highlight, active }: { progress
     >
       <Suspense fallback={null}>
         <Room highlight={highlight} night={night} />
+        <StillShadows />
       </Suspense>
       <Rig progress={progress} />
     </Canvas>

@@ -882,7 +882,7 @@ export default function Room({
   return (
     <PokeContext.Provider value={pokes ?? null}>
       <group>
-        <Environment files={`${A}/art_studio_1k.hdr`} environmentIntensity={night ? 0.08 : 0.6} />
+        <Environment files={`${A}/art_studio_512.hdr`} environmentIntensity={night ? 0.08 : 0.6} />
         <ambientLight intensity={night ? 0.04 : 0.18} color={night ? "#6b6fa8" : "#ffffff"} />
         {/* daylight from the front left, or a faint blue moonlight at night */}
         <directionalLight
