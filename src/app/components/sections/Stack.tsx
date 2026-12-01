@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { gsap, SplitText } from "@/lib/gsap";
+import { gsap, SplitText, contextSoon } from "@/lib/gsap";
 import { projectsUsing, stack, type Tech, type TechGroup } from "@/data/stack";
 
 // Section 03, the tech stack, written as the liner notes on the back of a sleeve: one credit line
@@ -34,7 +34,7 @@ export default function Stack() {
     const el = root.current;
     if (!el) return;
     const q = gsap.utils.selector(el);
-    const ctx = gsap.context(() => {
+    const undo = contextSoon(() => {
       const mm = gsap.matchMedia();
       mm.add(
         {
@@ -105,7 +105,7 @@ export default function Stack() {
         }
       );
     }, el);
-    return () => ctx.revert();
+    return undo;
   }, []);
 
   return (

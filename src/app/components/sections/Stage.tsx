@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
+import { gsap, ScrollTrigger, SplitText, contextSoon } from "@/lib/gsap";
 import { loadSpotify, type SpotifyController } from "../spotify";
 import { STAGE_PLAYLIST_ID } from "@/data/songs";
 import type { Show } from "../stage/StageScene";
@@ -40,7 +40,7 @@ export default function Stage() {
     seen.observe(el);
 
     const q = gsap.utils.selector(el);
-    const ctx = gsap.context(() => {
+    const undo = contextSoon(() => {
       const mm = gsap.matchMedia();
       mm.add(
         {
@@ -75,7 +75,7 @@ export default function Stage() {
     return () => {
       soon.disconnect();
       seen.disconnect();
-      ctx.revert();
+      undo();
     };
   }, []);
 

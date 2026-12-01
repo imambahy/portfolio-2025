@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { SiGithub, SiMedium } from "react-icons/si";
 import { FaLinkedin } from "react-icons/fa6";
-import { gsap, ScrollSmoother, ScrollTrigger, SplitText } from "@/lib/gsap";
+import { gsap, ScrollSmoother, ScrollTrigger, SplitText, contextSoon } from "@/lib/gsap";
 import { MEDIUM_PROFILE, SITE } from "@/lib/site";
 import FaceDoodle from "../FaceDoodle";
 
@@ -36,7 +36,7 @@ export default function Footer() {
     const el = root.current;
     if (!el) return;
     const q = gsap.utils.selector(el);
-    const ctx = gsap.context(() => {
+    const undo = contextSoon(() => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const title = SplitText.create(q(".footer__title")[0], { type: "lines", mask: "lines", linesClass: "line" });
@@ -85,7 +85,7 @@ export default function Footer() {
         };
       });
     }, el);
-    return () => ctx.revert();
+    return undo;
   }, []);
 
   const copyEmail = async () => {
