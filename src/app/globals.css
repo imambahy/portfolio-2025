@@ -1530,6 +1530,22 @@ button {
   font-weight: 600;
 }
 
+/* leaving through the door: the page fades in over the room before the home page loads */
+.walk__leave {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: var(--background);
+  animation: walk-leave 0.6s ease 0.8s both;
+  pointer-events: none;
+}
+
+@keyframes walk-leave {
+  from {
+    opacity: 0;
+  }
+}
+
 /* a passing note when something is used ("The plant looks happier.") */
 .walk__toast {
   position: absolute;

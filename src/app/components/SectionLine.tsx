@@ -18,7 +18,7 @@ const SPOTS: Record<"wide" | "narrow", Spot[]> = {
     { x: 0.16, y: 0.8, h: 0.32, r: -14 }, // 3: under the liner-notes heading, leaning back
     { x: 0.88, y: 0.89, h: 0.15, r: 34 }, // 4: small and falling over, under the passing paintings
     { x: 0.86, y: 0.2, h: 0.26, r: 9 }, // 5: up in the night sky, right of the stage
-    { x: 0.42, y: 0.17, h: 0.28, r: -8 }, // 6: in the night-blue sky above the footer's headline
+    { x: 0.54, y: 0.19, h: 0.22, r: -8 }, // 6: in the gap between the footer's headline and the pass
   ],
   narrow: [
     { x: 0.16, y: 0.67, h: 0.17, r: -12 },

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { gsap, SplitText } from "@/lib/gsap";
+import { gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
 import { loadSpotify, type SpotifyController } from "../spotify";
 import { STAGE_PLAYLIST_ID } from "@/data/songs";
 import type { Show } from "../stage/StageScene";
@@ -10,7 +10,7 @@ import type { Show } from "../stage/StageScene";
 const StageScene = dynamic(() => import("../stage/StageScene"), { ssr: false });
 
 // Section 05, the stage: a night stage seen from the back of the field. The camera walks in as the
-// section scrolls up. The setlist is Imam's Spotify playlist in Spotify's own player: pick a track
+// section scrolls up, then (on wide screens) the section holds while it flies up to the stage. The setlist is Imam's Spotify playlist in Spotify's own player: pick a track
 // and, while it plays, the beams open up, the wall goes on air, the crowd jumps and confetti drops.
 // Without music (or before the playlist is in) "Lights on" runs the same show.
 
@@ -42,21 +42,35 @@ export default function Stage() {
     const q = gsap.utils.selector(el);
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
-      mm.add({ motion: "(prefers-reduced-motion: no-preference)", still: "(prefers-reduced-motion: reduce)" }, (c) => {
-        if ((c.conditions as { still: boolean }).still) {
-          progress.current = 1;
-          return;
+      mm.add(
+        {
+          wide: "(min-width: 761px) and (prefers-reduced-motion: no-preference)",
+          narrow: "(max-width: 760px) and (prefers-reduced-motion: no-preference)",
+          still: "(prefers-reduced-motion: reduce)",
+        },
+        (c) => {
+          const { wide, still } = c.conditions as { wide: boolean; still: boolean };
+          if (still) {
+            progress.current = 1;
+            return;
+          }
+          const title = SplitText.create(q(".stage__title")[0], { type: "lines", mask: "lines", linesClass: "line" });
+          // The camera walks in from the back of the field as the section comes up (0..1). On wide
+          // screens the section then holds for a screen's worth of scroll while the camera flies over
+          // the crowd up to the stage (1..2), before the page goes on to the footer.
+          const legs: ScrollTrigger[] = [];
+          const sync = () => void (progress.current = legs.reduce((sum, t) => sum + t.progress, 0));
+          legs.push(ScrollTrigger.create({ trigger: el, start: "top bottom", end: "top top", onUpdate: sync, onRefresh: sync }));
+          if (wide) legs.push(ScrollTrigger.create({ trigger: el, start: "top top", end: "+=100%", pin: true, onUpdate: sync, onRefresh: sync }));
+          sync();
+          gsap
+            .timeline({ scrollTrigger: { trigger: el, start: "top 60%", toggleActions: "play none none reverse" }, defaults: { ease: "settle" } })
+            .from(q(".stage__caption > p.label"), { autoAlpha: 0, y: 12, duration: 0.6 }, 0)
+            .from(title.lines, { yPercent: 110, duration: 0.9, stagger: 0.08 }, 0.1)
+            .from(q(".stage__lead, .stage__lights, .stage__setlist"), { autoAlpha: 0, y: 18, duration: 0.7, stagger: 0.1 }, 0.4);
+          return () => title.revert();
         }
-        const title = SplitText.create(q(".stage__title")[0], { type: "lines", mask: "lines", linesClass: "line" });
-        // the camera walks in from the back of the field as the section comes up
-        gsap.to(progress, { current: 1, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "top top", scrub: true } });
-        gsap
-          .timeline({ scrollTrigger: { trigger: el, start: "top 60%", toggleActions: "play none none reverse" }, defaults: { ease: "settle" } })
-          .from(q(".stage__caption > p.label"), { autoAlpha: 0, y: 12, duration: 0.6 }, 0)
-          .from(title.lines, { yPercent: 110, duration: 0.9, stagger: 0.08 }, 0.1)
-          .from(q(".stage__lead, .stage__lights, .stage__setlist"), { autoAlpha: 0, y: 18, duration: 0.7, stagger: 0.1 }, 0.4);
-        return () => title.revert();
-      });
+      );
     }, el);
     return () => {
       soon.disconnect();
