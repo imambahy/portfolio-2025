@@ -2,15 +2,15 @@
 import { useEffect, useRef, useState } from "react";
 import { SiGithub, SiMedium } from "react-icons/si";
 import { FaLinkedin } from "react-icons/fa6";
-import { gsap, ScrollSmoother, SplitText } from "@/lib/gsap";
+import { gsap, ScrollSmoother, ScrollTrigger, SplitText } from "@/lib/gsap";
 import { MEDIUM_PROFILE, SITE } from "@/lib/site";
 import FaceDoodle from "../FaceDoodle";
 
 // Section 06, the end of the page, "Booking": a full-bleed block in the inverted colours (blue on
 // paper mode, paper on negative) with the big call to action, the email and the face nodding
-// goodbye. Beside it hangs a backstage pass on its lanyard: it drops in as the footer arrives,
-// swings until it settles, sways a little after, and swings again when the pointer brushes it.
-// The links are on the pass.
+// goodbye. Beside it hangs a backstage pass on its lanyard: it drops in as the footer arrives and
+// from then on hangs like a pendulum, kept moving by a breeze and the odd gust, swung by the page's
+// scroll and by the pointer brushing it. The links are on the pass.
 
 const LINKS = [
   { label: "GitHub", href: SITE.sameAs[0], Icon: SiGithub },
@@ -26,20 +26,11 @@ const PASS: [string, string][] = [
 // a barcode: bar widths in px, fixed so it's the same on every visit
 const BARS = [3, 1, 2, 1, 3, 2, 1, 1, 3, 1, 2, 2, 1, 3, 1, 2, 1, 1, 2, 3, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1];
 
-/** Swings the pass from `from` degrees and lets it settle, then keeps a slow sway going. */
-function swing(pass: HTMLElement, from: number) {
-  gsap.fromTo(pass, { rotation: from }, {
-    rotation: 0,
-    duration: 2.4,
-    ease: "elastic.out(1, 0.25)",
-    overwrite: true,
-    onComplete: () => void gsap.to(pass, { rotation: 1.6, duration: 2.2, ease: "sine.inOut", yoyo: true, repeat: -1 }),
-  });
-}
-
 export default function Footer() {
   const root = useRef<HTMLElement>(null);
   const [copied, setCopied] = useState(false);
+  /** Gives the hanging pass a push (degrees per second); does nothing with reduced motion. */
+  const push = useRef<(v: number) => void>(() => {});
 
   useEffect(() => {
     const el = root.current;
@@ -58,13 +49,38 @@ export default function Footer() {
           .from(q(".footer__doodle"), { y: -50, autoAlpha: 0, duration: 0.8, ease: "back.out(1.6)" }, 0.45)
           // the pass drops in on its lanyard, then swings until it settles
           .from(pass, { y: -160, autoAlpha: 0, duration: 0.7, ease: "power2.in" }, 0.2)
-          .call(() => swing(pass, 16), undefined, 0.9);
+          .call(() => push.current(-55), undefined, 0.85);
+
+        // The pass as a pendulum on its strap: a light spring with a little damping (about 0.6
+        // swings a second), driven by a breeze, a gust every few seconds, and the scroll (the page
+        // moves, the pass lags). It turns a little on the strap as it swings. Runs while in view.
+        let [angle, speed, gust] = [0, 0, 2];
+        push.current = (v) => void (speed += v);
+        const seen = ScrollTrigger.create({ trigger: el, start: "top bottom", end: "bottom top" });
+        const setTilt = gsap.quickSetter(pass, "rotation", "deg");
+        const setTurn = gsap.quickSetter(pass, "rotationY", "deg");
+        gsap.set(pass, { transformPerspective: 900 });
+        const hang = (time: number, deltaMs: number) => {
+          if (!seen.isActive) return;
+          const dt = Math.min(deltaMs, 50) / 1000;
+          if ((gust -= dt) <= 0) {
+            speed += gsap.utils.random([-1, 1]) * gsap.utils.random(12, 28);
+            gust = gsap.utils.random(3, 6);
+          }
+          const breeze = Math.sin(time * 0.8) * 2.2 + Math.sin(time * 2.1 + 1.3) * 1.2;
+          speed += (-15 * angle - 0.9 * speed + breeze * 4 - seen.getVelocity() * 0.012) * dt;
+          angle = gsap.utils.clamp(-24, 24, angle + speed * dt);
+          setTilt(angle);
+          setTurn(gsap.utils.clamp(-25, 25, speed * 0.35));
+        };
+        gsap.ticker.add(hang);
         // the face nods goodbye
         gsap.to(q(".footer__doodle"), { rotation: -6, transformOrigin: "50% 90%", duration: 0.9, ease: "sine.inOut", yoyo: true, repeat: -1 });
         // as the blue block slides up over the page, its content rises a little slower
         gsap.fromTo(q(".footer__inner"), { yPercent: 12 }, { yPercent: 0, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "top 25%", scrub: 1 } });
         return () => {
-          gsap.killTweensOf(pass);
+          gsap.ticker.remove(hang);
+          push.current = () => {};
           title.revert();
         };
       });
@@ -82,11 +98,10 @@ export default function Footer() {
     }
   };
 
-  // brushing the pass with the pointer sets it swinging again, away from the side it was touched
+  // brushing the pass with the pointer pushes it away from the side it was touched
   const brush = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const r = e.currentTarget.getBoundingClientRect();
-    swing(e.currentTarget, e.clientX < r.left + r.width / 2 ? -7 : 7);
+    push.current(e.clientX < r.left + r.width / 2 ? -35 : 35);
   };
 
   const backToTop = () => {
