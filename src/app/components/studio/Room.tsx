@@ -17,7 +17,7 @@ import { STATIONS } from "@/data/records";
 // - display shelves with stock on the left.
 // /studio (`full`) furnishes the rest of the room: a bookshelf and record crates on the left, a sofa
 // on a rug with a coffee table at the front, a work table with a laptop, plants, more lamps and
-// paintings. The home preview skips them: its camera never looks that way.
+// paintings, and the door out. The home preview skips them: its camera never looks that way.
 // Units are metres; the room is W×D×H, centred on the origin, floor at y = 0.
 
 export const ROOM = { W: 10, D: 8.5, H: 3.4 };
@@ -36,6 +36,9 @@ export const CHAIR = { x: 2.6, z: -1.6, yaw: -2.2 };
 
 /** The window in the right wall (x = W/2): from z0 to z1 along the wall, sill y0 to head y1. */
 const WINDOW = { z0: 2.1, z1: 3.7, y0: 0.85, y1: 2.55 };
+
+/** The door in the front wall (z = D/2), between the sofa and the corner plant: centre x, width, height. */
+const DOOR = { x: 3.2, w: 0.95, h: 2.15 };
 
 /** What you can't walk through, as floor rectangles [x0, z0, x1, z1] (the walls are separate). */
 export const OBSTACLES: [number, number, number, number][] = [
@@ -690,9 +693,72 @@ function Window({ open }: { open: boolean }) {
   );
 }
 
+/** The way out: a blue door in the front wall that swings into the room onto daylight (or a blue
+ * night) beyond. Walk takes you back to the home page once it's open. */
+function Door({ open, night }: { open: boolean; night: boolean }) {
+  const { x, w, h } = DOOR;
+  const z = ROOM.D / 2;
+  const leaf = useRef<THREE.Group>(null);
+  useFrame((_, dt) => {
+    if (leaf.current) leaf.current.rotation.y += ((open ? -1.35 : 0) - leaf.current.rotation.y) * Math.min(1, dt * 2.5);
+  });
+  const wood = useMemo(() => new THREE.MeshStandardMaterial({ color: "#e9e4d8", roughness: 0.6 }), []);
+  const paint = useMemo(() => new THREE.MeshStandardMaterial({ color: BLUE, roughness: 0.45 }), []);
+  const brass = useMemo(() => new THREE.MeshStandardMaterial({ color: "#c9a227", roughness: 0.3, metalness: 1 }), []);
+  return (
+    <group userData={{ act: "door" }}>
+      {/* the light beyond the doorway, hidden while the door is shut */}
+      <mesh position={[x, h / 2, z - 0.01]} rotation={[0, Math.PI, 0]}>
+        <planeGeometry args={[w, h]} />
+        <meshBasicMaterial color={night ? "#2a2f80" : "#fff6e0"} toneMapped={false} />
+      </mesh>
+      {/* the frame */}
+      {[x - w / 2 - 0.04, x + w / 2 + 0.04].map((jx) => (
+        <mesh key={jx} position={[jx, h / 2 + 0.04, z - 0.05]} material={wood}>
+          <boxGeometry args={[0.08, h + 0.08, 0.1]} />
+        </mesh>
+      ))}
+      <mesh position={[x, h + 0.04, z - 0.05]} material={wood}>
+        <boxGeometry args={[w + 0.16, 0.08, 0.1]} />
+      </mesh>
+      {/* the leaf, hinged on the right */}
+      <group ref={leaf} position={[x + w / 2, 0, z - 0.06]}>
+        <mesh position={[-w / 2, h / 2, 0]} material={paint}>
+          <boxGeometry args={[w - 0.01, h - 0.01, 0.045]} />
+        </mesh>
+        {/* two raised panels on the room side */}
+        {[0.62, 1.55].map((py, i) => (
+          <mesh key={py} position={[-w / 2, py, -0.028]} material={paint}>
+            <boxGeometry args={[w - 0.24, i ? 0.95 : 0.85, 0.012]} />
+          </mesh>
+        ))}
+        <mesh position={[-w + 0.09, 1.02, -0.05]} material={brass}>
+          <sphereGeometry args={[0.03, 16, 12]} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
 /** The rest of the room, for /studio only: bookshelf, crates, sofa, work table with the laptop and
  * its CCTV, plants, the window and its view, a second pendant. Nearly everything can be used. */
-function Furnishings({ lamp, night, windowOpen, music, cctv, scare }: { lamp: boolean; night: boolean; windowOpen: boolean; music: boolean; cctv: boolean; scare: number }) {
+function Furnishings({
+  lamp,
+  night,
+  windowOpen,
+  doorOpen,
+  music,
+  cctv,
+  scare,
+}: {
+  lamp: boolean;
+  night: boolean;
+  windowOpen: boolean;
+  doorOpen: boolean;
+  music: boolean;
+  cctv: boolean;
+  scare: number;
+}) {
   const { W, D } = ROOM;
   // the rigged person is heavy (6.5 MB): fetch it a few seconds after the room is up
   const [people, setPeople] = useState(false);
@@ -774,6 +840,9 @@ function Furnishings({ lamp, night, windowOpen, music, cctv, scare }: { lamp: bo
       <Window open={windowOpen} />
       <Outside wallX={W / 2} z={(WINDOW.z0 + WINDOW.z1) / 2} y={(WINDOW.y0 + WINDOW.y1) / 2} night={night} open={windowOpen} music={music} />
 
+      {/* the door out, in the front wall */}
+      <Door open={doorOpen} night={night} />
+
       {/* a second pendant over the sofa */}
       <Pendant act="lamp1" on={lamp} night={night} position={[0.6, 2.4]} />
     </group>
@@ -789,6 +858,7 @@ export default function Room({
   night = false,
   lamps = [true, true],
   windowOpen = false,
+  doorOpen = false,
   cctv = false,
   scare = 0,
   pokes,
@@ -802,6 +872,7 @@ export default function Room({
   night?: boolean;
   lamps?: [boolean, boolean];
   windowOpen?: boolean;
+  doorOpen?: boolean;
   cctv?: boolean;
   scare?: number;
   pokes?: React.RefObject<Record<string, number>>;
@@ -860,7 +931,7 @@ export default function Room({
           <Painting src="/assets/art/field.webp" />
         </Wobble>
 
-        {full && <Furnishings lamp={lamps[1]} night={night} windowOpen={windowOpen} music={loaded} cctv={cctv} scare={scare} />}
+        {full && <Furnishings lamp={lamps[1]} night={night} windowOpen={windowOpen} doorOpen={doorOpen} music={loaded} cctv={cctv} scare={scare} />}
       </group>
     </PokeContext.Provider>
   );
