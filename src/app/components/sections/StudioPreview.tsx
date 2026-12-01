@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { gsap, SplitText } from "@/lib/gsap";
+import { gsap, SplitText, contextSoon } from "@/lib/gsap";
 import { STATIONS } from "@/data/records";
 
 // three.js and the room (~10 MB of models and textures) load on the visitor's first scroll, tap or
@@ -32,7 +32,7 @@ export default function StudioPreview() {
     seen.observe(el);
 
     const q = gsap.utils.selector(el);
-    const ctx = gsap.context(() => {
+    const undo = contextSoon(() => {
       const mm = gsap.matchMedia();
       mm.add({ motion: "(prefers-reduced-motion: no-preference)", still: "(prefers-reduced-motion: reduce)" }, (c) => {
         if ((c.conditions as { still: boolean }).still) {
@@ -82,7 +82,7 @@ export default function StudioPreview() {
     return () => {
       WAKE.forEach((t) => window.removeEventListener(t, wake));
       seen.disconnect();
-      ctx.revert();
+      undo();
     };
   }, []);
 

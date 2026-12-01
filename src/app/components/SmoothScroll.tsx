@@ -10,6 +10,25 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // made in a task of its own after the sections have set up (see contextSoon), so the page's
+    // start-up work isn't one long task
+    let undo: (() => void) | undefined;
+    const start = window.setTimeout(() => (undo = setUp()), 0);
+    return () => {
+      window.clearTimeout(start);
+      undo?.();
+    };
+  }, []);
+
+  return (
+    <div ref={wrapper} id="smooth-wrapper">
+      <div ref={content} id="smooth-content">
+        {children}
+      </div>
+    </div>
+  );
+
+  function setUp() {
     const smoother = ScrollSmoother.create({
       wrapper: wrapper.current!,
       content: content.current!,
@@ -17,8 +36,8 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       smoothTouch: false,
       effects: true,
     });
-    // fonts change the layout once they arrive
-    document.fonts.ready.then(() => ScrollTrigger.refresh());
+    // fonts change the layout once they arrive (a full refresh is costly: only if they weren't in yet)
+    if (document.fonts.status !== "loaded") document.fonts.ready.then(() => ScrollTrigger.refresh());
     // Arriving with a hash ("/#studio" from the studio's "Back home"): jump there once ScrollTrigger
     // has refreshed, i.e. once the pinned sections have added their scroll length (measuring any
     // earlier lands short). The jump is queued, not made inside the refresh (scrolling there can
@@ -43,13 +62,5 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       ScrollTrigger.removeEventListener("refresh", jump);
       smoother.kill();
     };
-  }, []);
-
-  return (
-    <div ref={wrapper} id="smooth-wrapper">
-      <div ref={content} id="smooth-content">
-        {children}
-      </div>
-    </div>
-  );
+  }
 }
