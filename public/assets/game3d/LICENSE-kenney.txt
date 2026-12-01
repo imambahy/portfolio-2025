@@ -1,3 +1,0 @@
-The models in this folder come from Kenney's Furniture Kit and Mini Characters (www.kenney.nl).
-License: Creative Commons Zero (CC0), http://creativecommons.org/publicdomain/zero/1.0/
-Free to use in personal, educational and commercial projects; credit is appreciated but not required.
