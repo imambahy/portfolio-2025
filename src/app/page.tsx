@@ -1,10 +1,13 @@
-import Navbar from "./components/Navbar";
+import Header from "./components/Header";
+import Rails from "./components/Rails";
+import SectionLine from "./components/SectionLine";
 import SmoothScroll from "./components/SmoothScroll";
-import SiteFooter from "./components/SiteFooter";
-import HeroSection from "./components/sections/HeroSection";
-import ShopfrontSection from "./components/sections/ShopfrontSection";
-import StackSection from "./components/sections/StackSection";
-import FestivalSection from "./components/sections/FestivalSection";
+import Hero from "./components/sections/Hero";
+import StudioPreview from "./components/sections/StudioPreview";
+import Stack from "./components/sections/Stack";
+import Exhibition from "./components/sections/Exhibition";
+import Stage from "./components/sections/Stage";
+import Footer from "./components/sections/Footer";
 import type { Metadata } from "next";
 import { SITE } from "@/lib/site";
 import { stack } from "@/data/stack";
@@ -28,18 +31,22 @@ const personJsonLd = {
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
-      {/* the fixed header stays outside the smoothed content */}
-      <Navbar />
-
+      {/* fixed pieces stay outside the smoothed content */}
+      <Header />
+      <Rails />
+      <SectionLine />
       <SmoothScroll>
-        <HeroSection />
-        <ShopfrontSection />
-        <StackSection />
-        <FestivalSection />
-        <SiteFooter />
+        <main className="page">
+          <Hero />
+          <StudioPreview />
+          <Stack />
+          <Exhibition />
+          <Stage />
+          <Footer />
+        </main>
       </SmoothScroll>
-    </div>
+    </>
   );
 }

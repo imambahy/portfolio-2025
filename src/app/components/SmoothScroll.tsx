@@ -1,48 +1,53 @@
 "use client";
-import { useLayoutEffect, useRef, type ReactNode } from "react";
-import gsap from "gsap";
-import ScrollTrigger from "gsap/ScrollTrigger";
-import { ScrollSmoother } from "gsap/ScrollSmoother";
+import { useEffect, useRef } from "react";
+import { ScrollSmoother, ScrollTrigger } from "@/lib/gsap";
 
-gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
+// ScrollSmoother around the page: native scroll, eased. Off for reduced motion and on touch
+// screens, where native momentum already feels right.
+export default function SmoothScroll({ children }: { children: React.ReactNode }) {
+  const wrapper = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
 
-// Eases wheel/trackpad scrolling so the scrubbed moments (the hero's re-composition, the reveals) glide instead of
-// jumping one wheel notch at a time. Touch keeps native scrolling; reduced motion turns it off.
-// Created in a layout effect so it exists before the sections' ScrollTriggers (their effects run later).
-export default function SmoothScroll({ children }: { children: ReactNode }) {
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const smoother = ScrollSmoother.create({
-      wrapper: wrapperRef.current!,
-      content: contentRef.current!,
-      smooth: 1.2, // seconds to catch up with the native scroll position
+      wrapper: wrapper.current!,
+      content: content.current!,
+      smooth: 1.1,
       smoothTouch: false,
-      effects: false,
+      effects: true,
     });
-    // Arriving with a hash (e.g. "/#festival" from a shared link): jump there after ScrollTrigger has
-    // refreshed, i.e. once the pinned scenes have added their scroll length; measuring any earlier
-    // lands thousands of pixels short. Only for the first moments after arriving.
+    // fonts change the layout once they arrive
+    document.fonts.ready.then(() => ScrollTrigger.refresh());
+    // Arriving with a hash ("/#studio" from the studio's "Back home"): jump there once ScrollTrigger
+    // has refreshed, i.e. once the pinned sections have added their scroll length (measuring any
+    // earlier lands short). The jump is queued, not made inside the refresh (scrolling there can
+    // refresh again, and doing that synchronously locks the page up), and only a few are allowed.
     const target = window.location.hash ? document.querySelector(window.location.hash) : null;
+    let tries = 0;
+    let queued = 0;
     const jump = () => {
-      if (target) smoother.scrollTo(target, false, "top top");
+      window.clearTimeout(queued);
+      queued = window.setTimeout(() => {
+        if (target && tries++ < 3) smoother.scrollTo(target, false, "top top");
+      }, 80);
     };
-    if (target) ScrollTrigger.addEventListener("refresh", jump);
-    const stopJumping = window.setTimeout(() => ScrollTrigger.removeEventListener("refresh", jump), 1500);
-    const refreshSoon = window.setTimeout(() => ScrollTrigger.refresh(), 0);
+    if (target) {
+      ScrollTrigger.addEventListener("refresh", jump);
+      jump();
+    }
+    const stop = window.setTimeout(() => ScrollTrigger.removeEventListener("refresh", jump), 1500);
     return () => {
-      window.clearTimeout(stopJumping);
-      window.clearTimeout(refreshSoon);
+      window.clearTimeout(queued);
+      window.clearTimeout(stop);
       ScrollTrigger.removeEventListener("refresh", jump);
       smoother.kill();
     };
   }, []);
 
   return (
-    <div ref={wrapperRef} id="smooth-wrapper">
-      <div ref={contentRef} id="smooth-content">
+    <div ref={wrapper} id="smooth-wrapper">
+      <div ref={content} id="smooth-content">
         {children}
       </div>
     </div>

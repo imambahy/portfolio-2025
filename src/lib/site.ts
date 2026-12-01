@@ -8,9 +8,9 @@ export const SITE = {
   url: "https://portfolio-2025-ten-nu.vercel.app",
   name: "Imam Bahy",
   fullName: "Imam Bahy Putra Susetyo",
-  jobTitle: "Fullstack Software Engineer",
+  jobTitle: "Fullstack Web Developer",
   description:
-    "Imam Bahy Putra Susetyo — fullstack software engineer from Indonesia, building web apps end to end: NestJS and Go APIs, React and Next.js front ends. Currently building UNICEF Indonesia's donation platform at Notch.",
+    "Imam Bahy Putra Susetyo — fullstack web developer from Indonesia, building web apps end to end: React and Next.js front ends. Currently building UNICEF Indonesia's donation platform at Notch.",
   email: "imambahyp@gmail.com",
   sameAs: ["https://github.com/imambahy", "https://www.linkedin.com/in/imambahyputra/", MEDIUM_PROFILE],
 };
