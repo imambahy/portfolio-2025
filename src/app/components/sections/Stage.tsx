@@ -90,6 +90,8 @@ export default function Stage() {
       host.current.appendChild(slot);
       api.createController(slot, { uri: `spotify:playlist:${STAGE_PLAYLIST_ID}`, width: "100%", height: 352 }, (c) => {
         ctrl = c;
+        // Spotify's iframe comes without a title; screen readers need one
+        host.current?.querySelector("iframe")?.setAttribute("title", "Spotify player: my playlist");
         c.addListener("playback_update", (e) => setPlaying(!e.data.isPaused && e.data.position < e.data.duration));
       });
     });

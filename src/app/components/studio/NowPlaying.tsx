@@ -37,6 +37,8 @@ export default function NowPlaying({ song, preload, onStop }: { song: Song | nul
         host.current.appendChild(el);
         api.createController(el, { uri: loaded.current, width: "100%", height: 80 }, (c) => {
           ctrl.current = c;
+          // Spotify's iframe comes without a title; screen readers need one
+          host.current?.querySelector("iframe")?.setAttribute("title", "Spotify player: now playing");
           c.addListener("ready", () => {
             setReady(true);
             start();

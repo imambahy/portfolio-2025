@@ -8,6 +8,8 @@ import { STATIONS } from "@/data/records";
 import { SONGS } from "@/data/songs";
 import Room, { CHAIR, OBSTACLES, ROOM } from "./Room";
 import CctvFeed from "./CctvFeed";
+import StillShadows from "./StillShadows";
+import { maxDpr } from "./dpr";
 import NowPlaying from "./NowPlaying";
 import StoryDrawer from "./StoryDrawer";
 import { click, drone, hiss, knock, rustle, scratch, splash, strum, thump, unlock } from "./sound";
@@ -82,20 +84,6 @@ const BOOKS = [
 
 type Input = { keys: Set<string>; look: { dx: number; dy: number }; stick: { x: number; y: number } };
 type Aim = { record: number; act: string | null };
-
-/** The room barely moves, so its shadows are drawn once instead of every frame (the pendant's
- * shadow alone redraws the whole room six times a frame): after it has loaded, again a moment
- * later for late textures, and whenever `version` changes (a record leaves its ledge). */
-function StillShadows({ version }: { version: unknown }) {
-  const { gl } = useThree();
-  useEffect(() => {
-    gl.shadowMap.autoUpdate = false;
-    gl.shadowMap.needsUpdate = true;
-    const again = window.setTimeout(() => (gl.shadowMap.needsUpdate = true), 1500);
-    return () => window.clearTimeout(again);
-  }, [gl, version]);
-  return null;
-}
 
 function Player({
   input,
@@ -500,7 +488,7 @@ export default function Walk() {
     <div className={`walk${laptop === "cctv" ? " is-cctv" : ""}`}>
       <Canvas
         shadows
-        dpr={[1, 1.5]}
+        dpr={[1, maxDpr()]}
         camera={{ fov: 70, near: 0.05, far: 140, position: [-1.2, EYE, 1.2] }}
         gl={{ antialias: true }}
         onCreated={({ gl }) => {

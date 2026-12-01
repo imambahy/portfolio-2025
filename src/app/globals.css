@@ -10,7 +10,7 @@
   --background: var(--paper);
   --foreground: var(--blue);
   --ink: var(--blue);
-  --muted: color-mix(in srgb, var(--ink) 62%, var(--background));
+  --muted: color-mix(in srgb, var(--ink) 66%, var(--background)); /* 62% fell under 4.5:1 */
   --rule: color-mix(in srgb, var(--ink) 38%, transparent);
   --tint: color-mix(in srgb, var(--ink) 7%, var(--background));
   --band-ink: var(--paper); /* text on the blue band */
@@ -1011,7 +1011,7 @@ button {
   --background: var(--paper);
   --foreground: var(--blue);
   --ink: var(--blue);
-  --muted: color-mix(in srgb, var(--blue) 62%, var(--paper));
+  --muted: color-mix(in srgb, var(--blue) 66%, var(--paper));
   --rule: color-mix(in srgb, var(--blue) 38%, transparent);
 }
 
