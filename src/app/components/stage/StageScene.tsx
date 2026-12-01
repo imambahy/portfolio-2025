@@ -7,7 +7,7 @@ import * as THREE from "three";
 // The night stage: an open-air festival stage seen from the back of the crowd. Silver truss, a deck,
 // an LED wall, moving-head beams through the haze and a crowd of silhouettes. `show.target` is 0 when
 // the stage idles and 1 while a song plays (or the lights are on); everything eases toward it. Each
-// time `show.burst` goes up, confetti drops from the truss. `progress` (0..1) dollies the camera in.
+// time `show.burst` goes up, confetti drops from the truss. `progress` (0..1) dollies the camera in, and on to 2 flies it up to the stage.
 
 export type Show = { target: number; burst: number };
 
@@ -496,13 +496,20 @@ function Deck({ level }: { level: React.RefObject<number> }) {
 
 function Rig({ progress }: { progress: React.RefObject<number> }) {
   const { camera, size } = useThree();
-  const look = useMemo(() => new THREE.Vector3(0, 4, -3), []);
+  const look = useMemo(() => new THREE.Vector3(), []);
   const p = useRef(0);
   useFrame(({ clock }, dt) => {
     p.current += ((progress.current ?? 0) - p.current) * Math.min(1, dt * 4);
+    // 0..1 walks in at head height; 1..2 rises over the crowd and flies up to the stage
+    const walk = Math.min(p.current, 1);
+    const fly = THREE.MathUtils.smoothstep(p.current, 1, 2);
     const back = size.width / size.height < 1 ? 8 : 0; // narrow screens stand further back
-    camera.position.set(Math.sin(clock.elapsedTime * 0.15) * 0.4, THREE.MathUtils.lerp(2.9, 2.1, p.current), THREE.MathUtils.lerp(21, 12.5, p.current) + back);
-    camera.lookAt(look);
+    camera.position.set(
+      Math.sin(clock.elapsedTime * 0.15) * 0.4 * (1 - fly),
+      THREE.MathUtils.lerp(2.9, 2.1, walk) + fly * 1.6,
+      THREE.MathUtils.lerp(21, 12.5, walk) - fly * 6.5 + back
+    );
+    camera.lookAt(look.set(0, 4 + fly * 0.8, -3 - fly * 2.5));
   });
   return null;
 }

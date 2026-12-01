@@ -1,6 +1,7 @@
 "use client";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { STATIONS } from "@/data/records";
@@ -18,7 +19,8 @@ import { useNight } from "./useNight";
 // nods along while a record plays); the laptop sits you at the work table and drops you into a
 // CCTV feed of yourself (watch what's behind you); and nearly everything else does something:
 // lamps switch, the window opens onto the waterfall, speakers thump, plants get watered, the
-// ukulele strums, crates and shelves get dug through, paintings swing.
+// ukulele strums, crates and shelves get dug through, paintings swing. The door in the front wall
+// opens and takes you back to the home page, to the section after the studio.
 
 const EYE = 1.62;
 const SPEED = 1.9; // m/s
@@ -254,10 +256,12 @@ export default function Walk() {
   const [scare, setScare] = useState(0);
   const [lamps, setLamps] = useState<[boolean, boolean]>([true, true]);
   const [windowOpen, setWindowOpen] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const router = useRouter();
   const [toast, setToast] = useState<{ text: string; id: number } | null>(null);
   const [played, setPlayed] = useState<string[]>([]);
   const [clock, setClock] = useState("");
-  const frozen = story !== null || list || laptop !== null;
+  const frozen = story !== null || list || laptop !== null || leaving;
 
   useEffect(() => {
     setTouch(window.matchMedia("(pointer: coarse)").matches);
@@ -351,6 +355,14 @@ export default function Walk() {
       rustle();
       return setWindowOpen((o) => !o);
     }
+    if (key === "door") {
+      if (leaving) return;
+      // the door swings open, the light beyond fills the screen, and you're back home
+      click();
+      document.exitPointerLock?.();
+      setLeaving(true);
+      return later(1500, () => router.push("/#stack"));
+    }
     if (key === "speaker") return thump(4);
     if (key === "turntable") return scratch();
     if (key === "ukulele") return strum();
@@ -386,7 +398,9 @@ export default function Walk() {
       if (e.target instanceof HTMLInputElement) return;
       input.current.keys.add(e.code);
       if (e.code === "Escape" && laptop) closeLaptop();
-      if (e.code === "KeyE" && story === null && !list) actRef.current();
+      // E uses; so does Enter, unless it's pressing a focused button or link
+      const enter = e.code === "Enter" && !(e.target instanceof HTMLElement && e.target.closest("button, a"));
+      if ((e.code === "KeyE" || enter) && story === null && !list) actRef.current();
     };
     const up = (e: KeyboardEvent) => input.current.keys.delete(e.code);
     const blur = () => input.current.keys.clear();
@@ -458,6 +472,7 @@ export default function Walk() {
       lounge: "Sit down",
       sofa: "Sit on the sofa",
       laptop: "Open the laptop",
+      door: "Head back home",
       speaker: "Turn it up",
       ukulele: "Strum it",
       books: "Pull a book",
@@ -508,6 +523,7 @@ export default function Walk() {
             night={night}
             lamps={lamps}
             windowOpen={windowOpen}
+            doorOpen={leaving}
             cctv={laptop === "cctv"}
             scare={scare}
             pokes={pokes}
@@ -547,6 +563,7 @@ export default function Walk() {
       )}
 
       {!frozen && <p className="walk__hint label">{hint}</p>}
+      {leaving && <div className="walk__leave" aria-hidden="true" />}
       {toast && (
         <p key={toast.id} className="walk__toast" role="status">
           {toast.text}
