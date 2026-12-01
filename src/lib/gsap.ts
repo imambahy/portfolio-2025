@@ -14,4 +14,17 @@ gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText, ScrambleTextPlugin
 CustomEase.create("settle", "0.16, 1, 0.3, 1");
 CustomEase.create("land", "M0,0 C0.18,0.9 0.32,1.14 0.5,1.06 0.66,0.98 0.78,1 1,1");
 
-export { gsap, ScrollTrigger, ScrollSmoother, SplitText };
+/** gsap.context(), made in a task of its own a moment later. On load every section sets up its
+ * animations at once, which made one long main-thread task (Lighthouse's Total Blocking Time);
+ * a task per section keeps each short. Timers run in the order they were set, so ScrollTriggers
+ * are still made top to bottom. Returns the cleanup. */
+function contextSoon(setup: () => void, scope: Element) {
+  let ctx: gsap.Context | undefined;
+  const timer = window.setTimeout(() => (ctx = gsap.context(setup, scope)), 0);
+  return () => {
+    window.clearTimeout(timer);
+    ctx?.revert();
+  };
+}
+
+export { gsap, ScrollTrigger, ScrollSmoother, SplitText, contextSoon };

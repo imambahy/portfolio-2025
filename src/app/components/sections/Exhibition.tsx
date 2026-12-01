@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { gsap, SplitText } from "@/lib/gsap";
+import { gsap, SplitText, contextSoon } from "@/lib/gsap";
 import { PAINTINGS } from "@/data/paintings";
 
 // Section 04, the exhibition: a wall that will hold the projects one day. For now abstract paintings
@@ -18,7 +18,7 @@ export default function Exhibition() {
     if (!el) return;
     const q = gsap.utils.selector(el);
     let seen: IntersectionObserver | undefined;
-    const ctx = gsap.context(() => {
+    const undo = contextSoon(() => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const track = q<HTMLElement>(".exhibit__track")[0];
@@ -81,7 +81,7 @@ export default function Exhibition() {
         };
       });
     }, el);
-    return () => ctx.revert();
+    return undo;
   }, []);
 
   return (
