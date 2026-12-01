@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Stars } from "@react-three/drei";
 import * as THREE from "three";
+import { maxDpr } from "../studio/dpr";
 
 // The night stage: an open-air festival stage seen from the back of the crowd. Silver truss, a deck,
 // an LED wall, moving-head beams through the haze and a crowd of silhouettes. `show.target` is 0 when
@@ -519,7 +520,7 @@ export default function StageScene({ show, progress, active }: { show: React.Ref
     <Canvas
       className="stage__canvas"
       frameloop={active ? "always" : "never"}
-      dpr={[1, 1.5]}
+      dpr={[1, maxDpr()]}
       camera={{ fov: 45, near: 0.1, far: 200, position: [0, 2.9, 21] }}
       gl={{ antialias: true }}
       onCreated={({ gl, scene }) => {

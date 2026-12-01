@@ -31,7 +31,7 @@ export default function Hero() {
         (c) => {
           const { wide } = c.conditions as { wide: boolean };
           const name = SplitText.create(q(".hero__name")[0], { type: "chars, words", mask: "words", wordsClass: "word" });
-          const role = SplitText.create(q(".hero__role")[0], { type: "chars" });
+          const role = SplitText.create(q(".hero__role-text")[0], { type: "chars", aria: "none" });
 
           // ── arrival: grid, name, role on its band, then the face draws itself ──
           const intro = gsap.timeline({ defaults: { ease: "settle" }, delay: 0.15 });
@@ -115,7 +115,14 @@ export default function Hero() {
       </h1>
 
       <div className="hero__band">
-        <p className="hero__role display">Web Developer</p>
+        {/* the split letters are hidden from screen readers, which read the plain copy instead
+            (an aria-label isn't allowed on a <p>) */}
+        <p className="hero__role display">
+          <span className="sr-only">Web Developer</span>
+          <span className="hero__role-text" aria-hidden="true">
+            Web Developer
+          </span>
+        </p>
       </div>
 
       <FaceDoodle className="face" />
