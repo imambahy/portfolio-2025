@@ -3,10 +3,12 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { STATIONS } from "@/data/records";
 import { SONGS } from "@/data/songs";
 import Room, { CHAIR, OBSTACLES, ROOM } from "./Room";
+import { PANORAMA } from "./Outside";
 import CctvFeed from "./CctvFeed";
 import StillShadows from "./StillShadows";
 import { maxDpr } from "./dpr";
@@ -600,3 +602,6 @@ export default function Walk() {
     </div>
   );
 }
+
+// the window view is the biggest download: start it with the page (only /studio loads this file)
+useTexture.preload(PANORAMA);

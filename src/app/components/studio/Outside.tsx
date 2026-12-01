@@ -14,7 +14,7 @@ import { unlock, waterfallBuffer } from "./sound";
 // The roar is a positional sound at the window: quiet across the room, loud close up, louder
 // with the window open, and softer while a record plays.
 
-const PANORAMA = "/assets/studio/crystal_falls_4k.jpg";
+export const PANORAMA = "/assets/studio/crystal_falls_4k.webp";
 /** How far the panorama is turned about y so its waterfall lines up with the window. */
 const FALLS_TURN = 0.65;
 

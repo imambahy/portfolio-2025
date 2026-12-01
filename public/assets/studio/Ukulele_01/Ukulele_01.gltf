@@ -67,19 +67,19 @@
   ],
   "images": [
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "name": "Ukulele_01_nor_gl",
-      "uri": "textures/Ukulele_01_nor_gl_1k.jpg"
+      "uri": "textures/Ukulele_01_nor_gl_1k.webp"
     },
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "name": "Ukulele_01_diff",
-      "uri": "textures/Ukulele_01_diff_1k.jpg"
+      "uri": "textures/Ukulele_01_diff_1k.webp"
     },
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "name": "Ukulele_01_metallic-Ukulele_01_roughness",
-      "uri": "textures/Ukulele_01_arm_1k.jpg"
+      "uri": "textures/Ukulele_01_arm_1k.webp"
     }
   ],
   "accessors": [
