@@ -134,39 +134,39 @@
   ],
   "images": [
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "name": "hanging_picture_frame_01_artwork_nor_gl",
-      "uri": "textures/hanging_picture_frame_01_artwork_nor_gl_1k.jpg"
+      "uri": "textures/hanging_picture_frame_01_artwork_nor_gl_1k.webp"
     },
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "name": "hanging_picture_frame_01_diff-hanging_picture_frame_01_opacity",
-      "uri": "textures/hanging_picture_frame_01_diff_1k.jpg"
+      "uri": "textures/hanging_picture_frame_01_diff_1k.webp"
     },
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "name": "hanging_picture_frame_01_metallic-hanging_picture_frame_01_roughness",
-      "uri": "textures/hanging_picture_frame_01_arm_1k.jpg"
+      "uri": "textures/hanging_picture_frame_01_arm_1k.webp"
     },
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "name": "hanging_picture_frame_01_artwork_diff",
-      "uri": "textures/hanging_picture_frame_01_artwork_diff_1k.jpg"
+      "uri": "textures/hanging_picture_frame_01_artwork_diff_1k.webp"
     },
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "name": "hanging_picture_frame_01_artwork_roughness",
-      "uri": "textures/hanging_picture_frame_01_artwork_roughness_1k.jpg"
+      "uri": "textures/hanging_picture_frame_01_artwork_roughness_1k.webp"
     },
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "name": "hanging_picture_frame_01_nor_gl",
-      "uri": "textures/hanging_picture_frame_01_nor_gl_1k.jpg"
+      "uri": "textures/hanging_picture_frame_01_nor_gl_1k.webp"
     },
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "name": "hanging_picture_frame_01_diff",
-      "uri": "textures/hanging_picture_frame_01_diff_1k.jpg"
+      "uri": "textures/hanging_picture_frame_01_diff_1k.webp"
     }
   ],
   "accessors": [

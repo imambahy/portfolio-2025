@@ -103,14 +103,14 @@ function coverTexture(i: number) {
  * opening, each with its texture offset so the plaster still runs on seamlessly. */
 function Shell({ window: hasWindow = false }: { window?: boolean }) {
   const floor = useTexture({
-    map: `${A}/textures/wood_floor/wood_floor_diff_1k.jpg`,
-    normalMap: `${A}/textures/wood_floor/wood_floor_nor_gl_1k.jpg`,
-    roughnessMap: `${A}/textures/wood_floor/wood_floor_rough_1k.jpg`,
+    map: `${A}/textures/wood_floor/wood_floor_diff_1k.webp`,
+    normalMap: `${A}/textures/wood_floor/wood_floor_nor_gl_1k.webp`,
+    roughnessMap: `${A}/textures/wood_floor/wood_floor_rough_1k.webp`,
   });
   const wall = useTexture({
-    map: `${A}/textures/painted_plaster_wall/painted_plaster_wall_diff_1k.jpg`,
-    normalMap: `${A}/textures/painted_plaster_wall/painted_plaster_wall_nor_gl_1k.jpg`,
-    roughnessMap: `${A}/textures/painted_plaster_wall/painted_plaster_wall_rough_1k.jpg`,
+    map: `${A}/textures/painted_plaster_wall/painted_plaster_wall_diff_1k.webp`,
+    normalMap: `${A}/textures/painted_plaster_wall/painted_plaster_wall_nor_gl_1k.webp`,
+    roughnessMap: `${A}/textures/painted_plaster_wall/painted_plaster_wall_rough_1k.webp`,
   });
   useMemo(() => {
     for (const t of Object.values(floor)) {

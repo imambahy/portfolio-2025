@@ -67,19 +67,19 @@
   ],
   "images": [
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "name": "GreenChair_01_nor_gl",
-      "uri": "textures/GreenChair_01_nor_gl_1k.jpg"
+      "uri": "textures/GreenChair_01_nor_gl_1k.webp"
     },
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "name": "GreenChair_01_diff",
-      "uri": "textures/GreenChair_01_diff_1k.jpg"
+      "uri": "textures/GreenChair_01_diff_1k.webp"
     },
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "name": "GreenChair_01_metallic-GreenChair_01_roughness",
-      "uri": "textures/GreenChair_01_arm_1k.jpg"
+      "uri": "textures/GreenChair_01_arm_1k.webp"
     }
   ],
   "accessors": [
