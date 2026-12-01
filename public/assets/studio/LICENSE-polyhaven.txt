@@ -1,0 +1,23 @@
+Models, textures and HDRI from Poly Haven (polyhaven.com), CC0 1.0 Universal (public domain):
+wooden_display_shelves_01
+modern_wooden_cabinet
+mid_century_lounge_chair
+modern_ceiling_lamp_01
+side_table_01
+hanging_picture_frame_01
+Ukulele_01
+wood_floor
+painted_plaster_wall
+art_studio (HDRI)
+sofa_03
+potted_plant_04
+wooden_bookshelf_worn
+Ottoman_01
+modern_coffee_table_01
+classic_laptop
+WoodenTable_01
+ceramic_vase_01
+standing_picture_frame_01
+GreenChair_01
+crystal_falls (HDRI, tonemapped JPG, resized to 4096x2048: the view from the window)
+https://creativecommons.org/publicdomain/zero/1.0/

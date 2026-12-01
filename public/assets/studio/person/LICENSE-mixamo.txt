@@ -1,0 +1,3 @@
+person.glb: a character and two animations ("Typing", "Breathing Idle") from Adobe Mixamo
+(mixamo.com), converted to glTF with smaller textures. Used in this site under Adobe's Mixamo
+terms. Not licensed for reuse or redistribution as a standalone asset.
