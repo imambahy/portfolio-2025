@@ -181,7 +181,6 @@ export default function Footer() {
         <div className="footer__bar label">
           <p>
             © {new Date().getFullYear()} {SITE.fullName}
-            <span className="footer__credit"> · Built with Next.js &amp; GSAP</span>
           </p>
           <button type="button" className="footer__top label" onClick={backToTop}>
             Back to top ↑
