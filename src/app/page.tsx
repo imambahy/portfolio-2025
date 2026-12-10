@@ -1,4 +1,5 @@
 import Header from "./components/Header";
+import Loader from "./components/Loader";
 import Rails from "./components/Rails";
 import SectionLine from "./components/SectionLine";
 import SmoothScroll from "./components/SmoothScroll";
@@ -34,6 +35,7 @@ export default function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
       {/* fixed pieces stay outside the smoothed content */}
+      <Loader />
       <Header />
       <Rails />
       <SectionLine />

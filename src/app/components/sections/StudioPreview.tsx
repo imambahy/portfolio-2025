@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { gsap, SplitText, contextSoon } from "@/lib/gsap";
 import { STATIONS } from "@/data/records";
+import { afterIntro } from "@/lib/intro";
 
 // three.js and the room (~10 MB of models and textures) load on the visitor's first scroll, tap or
 // key press, not with the page, so the hero stays light
@@ -28,6 +29,8 @@ export default function StudioPreview() {
       WAKE.forEach((t) => window.removeEventListener(t, wake));
     };
     WAKE.forEach((t) => window.addEventListener(t, wake, { passive: true }));
+    // or after the intro, in idle time, so the room is loaded before the visitor scrolls to it
+    const cancelWarm = afterIntro(wake);
     const seen = new IntersectionObserver(([e]) => setActive(e.isIntersecting));
     seen.observe(el);
 
@@ -81,6 +84,7 @@ export default function StudioPreview() {
     }, el);
     return () => {
       WAKE.forEach((t) => window.removeEventListener(t, wake));
+      cancelWarm();
       seen.disconnect();
       undo();
     };

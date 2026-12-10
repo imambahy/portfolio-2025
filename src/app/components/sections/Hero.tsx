@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import { gsap, ScrollSmoother, SplitText } from "@/lib/gsap";
 import FaceDoodle from "../FaceDoodle";
+import { introReady } from "@/lib/intro";
 
 // The hero says three things, in order: the name, the role, and the face. A dashed grid frames
 // them like a printed sheet; the name drops in letter by letter, the role rides a blue band that
@@ -34,7 +35,8 @@ export default function Hero() {
           const role = SplitText.create(q(".hero__role-text")[0], { type: "chars", aria: "none" });
 
           // ── arrival: grid, name, role on its band, then the face draws itself ──
-          const intro = gsap.timeline({ defaults: { ease: "settle" }, delay: 0.15 });
+          // (paused: they play once the first-visit loader opens, see below)
+          const intro = gsap.timeline({ defaults: { ease: "settle" }, delay: 0.15, paused: true });
           intro
             .from(q(".dash-x"), { scaleX: 0, duration: 1.1, stagger: 0.12 }, 0)
             .from(q(".dash-y"), { scaleY: 0, duration: 1.1, stagger: 0.12 }, 0.1)
@@ -48,8 +50,8 @@ export default function Hero() {
 
           // ── idle: the arrow nudges down, the face nods along, the marker line boils ──
           // the "!" drops, squashes on landing, turns into an arrow pointing down, then hops back up
-          gsap
-            .timeline({ repeat: -1, repeatDelay: 1.4, delay: 3.4, defaults: { transformOrigin: "50% 100%" } })
+          const idle = gsap
+            .timeline({ repeat: -1, repeatDelay: 1.4, delay: 3.4, paused: true, defaults: { transformOrigin: "50% 100%" } })
             .to(q(".bang"), { y: 9, duration: 0.32, ease: "power2.in" })
             .to(q(".bang"), { scaleY: 0.78, scaleX: 1.15, duration: 0.08, ease: "power1.out" })
             .to(q(".bang__stem"), { morphSVG: ARROW_STEM, duration: 0.35, ease: "back.out(2)" }, ">-0.02")
@@ -59,7 +61,8 @@ export default function Hero() {
             .to(q(".bang__stem"), { morphSVG: BANG_STEM, duration: 0.3, ease: "power2.inOut" })
             .to(q(".bang__dot"), { morphSVG: BANG_DOT, duration: 0.3, ease: "power2.inOut" }, "<")
             .to(q(".bang"), { y: 0, duration: 0.55, ease: "bounce.out" }, "<");
-          gsap.to(q(".face"), { rotation: 3, transformOrigin: "50% 90%", duration: 1.4, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 3 });
+          const nod = gsap.to(q(".face"), { rotation: 3, transformOrigin: "50% 90%", duration: 1.4, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 3, paused: true });
+          introReady.then(() => [intro, idle, nod].forEach((a) => a.restart(true)));
           const noise = q(".boil-noise")[0];
           let seed = 1;
           const boil = gsap.to({}, { duration: 0.14, repeat: -1, onRepeat: () => noise?.setAttribute("seed", String((seed = (seed % 4) + 1))) });

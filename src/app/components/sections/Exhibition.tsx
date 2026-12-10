@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { gsap, SplitText, contextSoon } from "@/lib/gsap";
 import { PAINTINGS } from "@/data/paintings";
+import { afterIntro } from "@/lib/intro";
 
 // Section 04, the exhibition: a wall that will hold the projects one day. For now abstract paintings
 // keep the spots warm. The section holds while the wall slides past sideways; each painting rises in
@@ -12,6 +13,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 export default function Exhibition() {
   const root = useRef<HTMLElement>(null);
+  // the paintings load lazily, or after the intro in idle time, whichever comes first
+  const [eager, setEager] = useState(false);
+
+  useEffect(() => afterIntro(() => setEager(true)), []);
 
   useEffect(() => {
     const el = root.current;
@@ -105,7 +110,7 @@ export default function Exhibition() {
           >
             <div className="piece__float">
               <div className="piece__art">
-                <Image src={`/assets/art/${p.src}`} alt={p.alt} width={p.w} height={p.h} sizes="(max-width: 760px) 70vw, 40vw" />
+                <Image src={`/assets/art/${p.src}`} alt={p.alt} width={p.w} height={p.h} sizes="(max-width: 760px) 70vw, 40vw" loading={eager ? "eager" : "lazy"} />
               </div>
               <span className="piece__shadow" aria-hidden="true" />
             </div>

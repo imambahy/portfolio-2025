@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { NUMERALS } from "./numerals";
+import { introReady } from "@/lib/intro";
 
 // The section numbers, as one fat blue shape that never sits still. In the hero it is a "1"
 // (Modak's melty numerals); as the next section comes in it melts into a thick worm that wriggles
@@ -125,9 +126,10 @@ export default function SectionLine() {
           );
         }
 
-        // the "1" pops in once the hero has settled
+        // the "1" pops in once the hero has settled (counted from when the first-visit loader opens)
         const [x0, y0] = centre(spots[0]);
-        gsap.from(path, { scale: 0, rotation: -40, svgOrigin: `${x0} ${y0}`, duration: 1.1, ease: "back.out(2)", delay: 2.6 });
+        const pop = gsap.from(path, { scale: 0, rotation: -40, svgOrigin: `${x0} ${y0}`, duration: 1.1, ease: "back.out(2)", delay: 2.6, paused: true });
+        introReady.then(() => pop.restart(true));
 
         // Where the journey should be: each section adds 0..1 as it comes up (top of the screen's
         // bottom to the top). The shape follows that target on its own clock, eased and with a
