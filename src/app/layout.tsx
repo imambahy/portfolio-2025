@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Bagel_Fat_One, Inter_Tight, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { themeInitScript } from "./theme";
+import { introInitScript } from "@/lib/intro";
 import { SITE } from "@/lib/site";
 
 // Three faces: Bagel Fat One (chunky, round) for the big headings, Inter Tight for everything you
@@ -46,6 +47,7 @@ export default function RootLayout({
     <html lang="en" className={`${bagel.variable} ${interTight.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: introInitScript }} />
       </head>
       <body className="antialiased">
         {children}
