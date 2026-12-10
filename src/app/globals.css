@@ -177,6 +177,45 @@ button {
   }
 }
 
+/* ── first-visit loader (Loader.tsx): the inverted colours, over everything; shown only when the
+   head script sets data-intro="play" ─────────────────────────────────────────────────────── */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.4rem var(--gutter);
+  color: var(--background);
+  background: var(--foreground);
+}
+
+:root[data-intro="play"] .loader {
+  display: flex;
+}
+
+.loader__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.loader__count {
+  font-size: clamp(7rem, 28vw, 22rem);
+  line-height: 0.9;
+}
+
+.loader__bar {
+  display: block;
+  height: 2px;
+  margin: 1.2rem 0 0.9rem;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
 /* ── header ─────────────────────────────────────────────────────────────────────────────────── */
 
 .header {
