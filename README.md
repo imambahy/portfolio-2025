@@ -55,27 +55,6 @@ The 3D scenes are heavy (about 10 MB of models and textures), so the home page l
 - Spotify iFrame API for the music
 - Deployed on Vercel
 
-## Getting started
-
-You need Node.js 18.18 or newer.
-
-```bash
-git clone https://github.com/imambahy/portfolio-2025.git
-cd portfolio-2025
-npm install
-npm run dev
-```
-
-Then open [http://localhost:3000](http://localhost:3000).
-
-Other scripts:
-
-```bash
-npm run build   # production build
-npm run start   # serve the production build
-npm run lint    # ESLint
-```
-
 ## Project structure
 
 ```
