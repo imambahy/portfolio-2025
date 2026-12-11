@@ -133,16 +133,47 @@ export default function SectionLine() {
 
         // Where the journey should be: each section adds 0..1 as it comes up (top of the screen's
         // bottom to the top). The shape follows that target on its own clock, eased and with a
-        // speed limit, so a fast scroll (or a jump from 4 to 6) still melts through every number
-        // in order instead of sticking and snapping.
+        // speed limit, so a quick scroll to the next section still melts through in order instead
+        // of sticking and snapping.
         const triggers = SECTIONS.slice(1).map((sel) => ScrollTrigger.create({ trigger: sel, start: "top bottom", end: "top top" }));
         let now = triggers.reduce((sum, t) => sum + t.progress, 0);
         tl.time(now);
         const MAX_SPEED = 1.25; // hand-overs per second
+
+        // More than a section away (back to top, a menu link, a hard flick): the number waits for
+        // the page to settle, then melts straight to where it landed (6 to 1, not 6, 5, 4, 3, 2, 1).
+        let hop: gsap.core.Timeline | undefined;
+        let last = now;
+        let still = 0;
+        const jump = (target: number) => {
+          const from = path.getAttribute("d")!;
+          tl.time(target);
+          const to = path.getAttribute("d")!;
+          path.setAttribute("d", from);
+          const [a, b] = [now, target].map((v) => Math.min(spots.length - 1, Math.max(0, Math.round(v))));
+          hop = gsap
+            .timeline({
+              onComplete: () => {
+                now = target;
+                tl.time(now);
+                hop = undefined;
+              },
+            })
+            .to(path, { morphSVG: worm(centre(spots[a]), centre(spots[b]), W, H, thick, a * 7 + b), duration: 0.5, ease: "sine.inOut" })
+            .to(path, { morphSVG: to, duration: 0.5, ease: "power3.out" });
+        };
+
         const follow = (_: number, deltaMs: number) => {
           const target = triggers.reduce((sum, t) => sum + t.progress, 0);
+          still = Math.abs(target - last) < 0.001 ? still + deltaMs : 0;
+          last = target;
+          if (hop) return;
           const gap = target - now;
           if (Math.abs(gap) < 0.0005) return;
+          if (Math.abs(gap) > 1.2) {
+            if (still > 150) jump(target);
+            return;
+          }
           const dt = Math.min(deltaMs, 100) / 1000;
           const step = gap * (1 - Math.exp(-dt * 3.5));
           now += Math.sign(step) * Math.min(Math.abs(step), MAX_SPEED * dt);
@@ -154,6 +185,7 @@ export default function SectionLine() {
         const inverse = ScrollTrigger.create({ trigger: SECTIONS[SECTIONS.length - 1], start: "top 50%", toggleClass: { targets: el, className: "is-inverse" } });
         return () => {
           gsap.ticker.remove(follow);
+          hop?.kill();
           triggers.forEach((t) => t.kill());
           inverse.kill();
           tl.kill();
