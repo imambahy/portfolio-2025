@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { NUMERALS } from "./numerals";
 import { introReady } from "@/lib/intro";
+import { ARRIVED } from "./SmoothScroll";
 
 // The section numbers, as one fat blue shape that never sits still. In the hero it is a "1"
 // (Modak's melty numerals); as the next section comes in it melts into a thick worm that wriggles
@@ -99,6 +100,8 @@ export default function SectionLine() {
     const el = svg.current;
     const path = el?.querySelector("path");
     if (!el || !path) return;
+    // opened at a section ("/#stack" from the studio's door): see `arrive` below
+    const arrival = { pending: !!window.location.hash };
     const mm = gsap.matchMedia();
     mm.add(
       {
@@ -127,9 +130,12 @@ export default function SectionLine() {
         }
 
         // the "1" pops in once the hero has settled (counted from when the first-visit loader opens)
-        const [x0, y0] = centre(spots[0]);
-        const pop = gsap.from(path, { scale: 0, rotation: -40, svgOrigin: `${x0} ${y0}`, duration: 1.1, ease: "back.out(2)", delay: 2.6, paused: true });
-        introReady.then(() => pop.restart(true));
+        if (arrival.pending) gsap.set(el, { autoAlpha: 0 });
+        else {
+          const [x0, y0] = centre(spots[0]);
+          const pop = gsap.from(path, { scale: 0, rotation: -40, svgOrigin: `${x0} ${y0}`, duration: 1.1, ease: "back.out(2)", delay: 2.6, paused: true });
+          introReady.then(() => pop.restart(true));
+        }
 
         // Where the journey should be: each section adds 0..1 as it comes up (top of the screen's
         // bottom to the top). The shape follows that target on its own clock, eased and with a
@@ -163,11 +169,21 @@ export default function SectionLine() {
             .to(path, { morphSVG: to, duration: 0.5, ease: "power3.out" });
         };
 
+        // Opened at a section, the number stays hidden while the page lands there, then is simply
+        // that section's number: no pop, and no melting over from the "1".
+        const arrive = () => {
+          arrival.pending = false;
+          now = last = triggers.reduce((sum, t) => sum + t.progress, 0);
+          tl.time(now);
+          gsap.to(el, { autoAlpha: 1, duration: 0.45, ease: "power1.out" });
+        };
+        if (arrival.pending) window.addEventListener(ARRIVED, arrive, { once: true });
+
         const follow = (_: number, deltaMs: number) => {
           const target = triggers.reduce((sum, t) => sum + t.progress, 0);
           still = Math.abs(target - last) < 0.001 ? still + deltaMs : 0;
           last = target;
-          if (hop) return;
+          if (hop || arrival.pending) return;
           const gap = target - now;
           if (Math.abs(gap) < 0.0005) return;
           if (Math.abs(gap) > 1.2) {
@@ -185,6 +201,7 @@ export default function SectionLine() {
         const inverse = ScrollTrigger.create({ trigger: SECTIONS[SECTIONS.length - 1], start: "top 50%", toggleClass: { targets: el, className: "is-inverse" } });
         return () => {
           gsap.ticker.remove(follow);
+          window.removeEventListener(ARRIVED, arrive);
           hop?.kill();
           triggers.forEach((t) => t.kill());
           inverse.kill();
