@@ -1,152 +1,118 @@
 # Portfolio 2025 - Imam Bahy Putra Susetyo
 
-A modern, minimalist personal portfolio website inspired by [Seyi's design](https://www.seyi.dev/) with improved text positioning, parallax effects, and enhanced interactive elements.
+The personal site of Imam Bahy Putra Susetyo, a fullstack web developer from Indonesia. It is built like a record: the career is a set of records in a small vinyl studio you can walk through, and the home page is one scroll in six sections, drawn in blue line art on paper.
 
-## 🚀 Live Demo
+Live site: [portfolio-2025-ten-nu.vercel.app](https://portfolio-2025-ten-nu.vercel.app/)
 
-Visit the live website: [https://portfolio-2025-ten-nu.vercel.app/](https://portfolio-2025-ten-nu.vercel.app/)
+## What's on the site
 
-## ✨ Features
+### The home page
 
-### 🎨 Design Features
-- **Minimalist Dark Theme**: Clean black background with white text
-- **Custom Typography**: Uses Danfo, Bebas Neue, and Open Sauce fonts
-- **Custom Cursor**: Interactive cursor with hover effects
-- **Smooth Animations**: GSAP-powered scroll animations
+1. **Hero**: the name drops in letter by letter, the role rides a blue band, and a hand-drawn face draws itself line by line.
+2. **Vinyl Studio**: a 3D preview of the studio. The camera glides past the record shelves while the section holds, and the last caption opens the full studio.
+3. **Stack**: the tech stack as the liner notes on the back of a sleeve. The credits roll past a reading line, and pointing at a tool shows where it shipped.
+4. **Exhibition**: a wall that slides past sideways, waiting for the projects. Abstract paintings hold the spots for now.
+5. **Stage**: a night stage in 3D with a Spotify setlist. While a song plays, the beams open, the screen goes on air, the crowd jumps and confetti drops.
+6. **Booking**: the call to action and the email, with a backstage pass on a lanyard that swings like a pendulum.
 
-### 📱 Layout Improvements
-- **Improved Text Positioning**: Better spacing and alignment
-- **Parallax Effects**: Subtle parallax scrolling on featured projects
-- **Enhanced About Section**: Better layout with highlighted text
-- **Responsive Design**: Optimized for all screen sizes
+A large section number moves through the page with the scroll. Between sections it melts into a worm, crawls across the screen and sets again as the next number. Jumping several sections at once (back to top, a menu link) goes straight to the number you land on.
 
-### 🎮 Interactive Elements
-- **Featured Projects**: 3 projects with hover effects and parallax
-- **Mini Game**: Interactive target clicking game in Icebreakers section
-- **Smooth Scrolling**: Enhanced scroll behavior
-- **Hover Animations**: Subtle animations on project links
-- **Scroll Indicators**: Visual cues for navigation
+### The studio (`/studio`)
 
-## 🛠️ Technologies Used
+A first-person room where each study and project is a record on the shelves:
 
-- **Next.js 14**: React framework with App Router
-- **TypeScript**: Type-safe development
-- **Tailwind CSS**: Utility-first CSS framework
-- **GSAP**: Advanced animations and scroll triggers
-- **Custom CSS**: Tailored styling for specific effects
+- Walk with WASD or the left thumb, and look around with the mouse or by dragging.
+- Aim at a record and press E, click or tap: it goes on the turntable, its song plays through Spotify, and its story slides in.
+- Almost everything else does something. The lamps switch, the window opens onto a waterfall, the chairs seat you, the ukulele strums, and the laptop drops you into a CCTV feed of the room.
+- The sounds are all made in code with the Web Audio API, so there are no sound files.
+- The front door takes you back to the home page.
 
-## 📚 Fonts Used
+### Other details
 
-- **Danfo**: Custom typeface for special elements
-- **Bebas Neue**: Bold display font for hero text
-- **Open Sauce**: Clean sans-serif for body text
+- **Two themes:** Paper (blue on cream) and Negative (cream on blue), switched from the header and remembered between visits. In Negative mode the studio turns to night.
+- **First-visit loader:** a count from 00 to 100 on the first page of a session. It waits for the fonts and the page to load, then the panel lifts and the hero starts.
+- **Studio loader:** `/studio` uses the same panel, which counts the 3D models and textures as they load and opens once the room is ready.
+- **Reduced motion:** with reduced motion turned on, the first-visit loader and the scroll animations are skipped, and the studio loader fades out instead of lifting.
 
-## 🎯 Featured Projects
+## Performance
 
-1. **KOMOREBI — COMPANY PROFILE WEBSITE**
-   - Live Demo: https://komorebi-zeta.vercel.app/
-   - Tech: Next.js, TypeScript, Tailwind CSS
+The 3D scenes are heavy (about 10 MB of models and textures), so the home page loads them in stages:
 
-2. **SMILE — MENTAL HEALTH SUPPORT CHATBOT**
-   - GitHub: https://github.com/zaidannoor/Bangkit-capstone
-   - Tech: Node.js, Google Cloud Platform
-   - Role: Contributor
+- **On first load:** only the hero. three.js and the room are not part of the initial page.
+- **After the loader opens:** the studio's files download into the browser cache in idle time, without being processed. Nothing runs on the main thread while the hero animates.
+- **On the first scroll, or a few seconds after the intro:** the studio and stage scenes are built, and each one draws its first frame off screen so it is ready before it scrolls into view.
+- **Images and textures:** the exhibition paintings load lazily (eagerly after the intro). Textures are WebP, and `/assets` is served with long cache headers.
+- **Animation setup:** each section's animations are set up in their own task, which keeps Total Blocking Time low.
+- **Spotify:** on the home page the stage's player loads with the stage. In the studio it loads on the first click, tap or key press, so its cookies don't come with just opening `/studio`.
 
-3. **KICKSOLUTION — SHOE CLEANING SERVICE**
-   - GitHub: https://github.com/imambahy/kicksolution/tree/master
-   - Tech: PHP (Laravel), MySQL, Ajax
+## Tech
 
-## 📋 Certifications
+- [Next.js](https://nextjs.org/) 15 (App Router), React 19, TypeScript
+- [GSAP](https://gsap.com/) 3.13: ScrollTrigger, ScrollSmoother, SplitText, MorphSVG, DrawSVG
+- [three.js](https://threejs.org/) with [React Three Fiber](https://r3f.docs.pmnd.rs/) and [drei](https://drei.docs.pmnd.rs/)
+- Tailwind CSS 4 and plain CSS (`src/app/globals.css`)
+- Fonts from Google Fonts through `next/font`: Bagel Fat One (headings), Inter Tight (body), JetBrains Mono (labels)
+- Spotify iFrame API for the music
+- Deployed on Vercel
 
-- **Udemy**: The Ultimate React Course 2024: React, Next.js, Redux & More
-- **Coursera**: Foundations of User Experience (UX) Design
-- **Dicoding Indonesia**: Web Programming, Backend Development, and Cloud Computing
-- **Google Cloud**: Google Cloud Computing Foundations (Core Infrastructure, Networking & Security, Data, ML, AI)
+## Getting started
 
-## 🎮 Interactive Features
+You need Node.js 18.18 or newer.
 
-### Mini Game
-- **Target Clicking Game**: Interactive game in Icebreakers section
-- **Score Tracking**: Real-time score updates
-- **Timer**: 30-second countdown
-- **Responsive**: Works on all devices
-
-### Parallax Effects
-- **Side Parallax**: Projects slide from left/right on scroll
-- **Smooth Transitions**: Cubic-bezier easing
-- **Viewport Detection**: Smart scroll-based animations
-
-## 🚀 Getting Started
-
-1. Clone the repository:
 ```bash
 git clone https://github.com/imambahy/portfolio-2025.git
 cd portfolio-2025
-```
-
-2. Install dependencies:
-```bash
 npm install
-```
-
-3. Run the development server:
-```bash
 npm run dev
 ```
 
-4. Open [http://localhost:3000](http://localhost:3000) in your browser.
+Then open [http://localhost:3000](http://localhost:3000).
 
-## 📁 Project Structure
+Other scripts:
+
+```bash
+npm run build   # production build
+npm run start   # serve the production build
+npm run lint    # ESLint
+```
+
+## Project structure
 
 ```
 src/
 ├── app/
-│   ├── components/
-│   │   ├── Navbar.tsx
-│   │   └── CustomCursor.tsx
-│   ├── globals.css
-│   ├── layout.tsx
-│   └── page.tsx
-└── hooks/
-    └── useGSAPScroll.ts
+│   ├── page.tsx              # the home page
+│   ├── studio/page.tsx       # the first-person studio
+│   ├── layout.tsx            # fonts, metadata, theme and loader scripts
+│   ├── globals.css           # all styles
+│   ├── opengraph-image.tsx   # generated social image
+│   ├── robots.ts, sitemap.ts
+│   └── components/
+│       ├── sections/         # Hero, StudioPreview, Stack, Exhibition, Stage, Footer
+│       ├── studio/           # the 3D room, the walk controls, the player, the loader
+│       ├── stage/            # the 3D stage
+│       ├── Loader.tsx        # first-visit loader
+│       ├── SectionLine.tsx   # the moving section number
+│       └── Header.tsx, Rails.tsx, SmoothScroll.tsx, FaceDoodle.tsx
+├── data/                     # projects, education, records, songs, stack, paintings
+└── lib/                      # GSAP setup, intro timing, site facts
+public/assets/
+├── studio/                   # models, textures and HDRIs for the studio
+└── art/                      # the exhibition paintings
 ```
 
-## 🎨 Customization
+To change the content, edit the files in `src/data/`. Each record in the studio comes from `projects.ts` and `education.ts`, and each record's song is listed in `songs.ts`.
 
-### Colors
-Edit CSS variables in `globals.css`:
-```css
-:root {
-  --background: #000000;
-  --foreground: #ffffff;
-  --accent: #888888;
-  --text-primary: #ffffff;
-  --text-secondary: #888888;
-}
-```
+## Credits
 
-### Fonts
-Update font imports in `globals.css` and `layout.tsx` to use your preferred fonts.
+- **Models, textures and HDRIs:** [Poly Haven](https://polyhaven.com/), CC0. The full list is in `public/assets/studio/LICENSE-polyhaven.txt`.
+- **Rigged person and animations:** [Adobe Mixamo](https://www.mixamo.com/), used under Mixamo's terms. Not licensed for reuse as a standalone asset (see `public/assets/studio/person/LICENSE-mixamo.txt`).
+- **Exhibition paintings:** generated for this site.
 
-## 🌐 Deployment
+## License
 
-This project is automatically deployed to Vercel:
-
-- **Repository**: https://github.com/imambahy/portfolio-2025
-- **Live Site**: https://portfolio-2025-ten-nu.vercel.app/
-- **Auto Deploy**: Connected to GitHub for automatic updates
-
-## 📱 Browser Support
-
-- Chrome/Edge (latest)
-- Firefox (latest)
-- Safari (latest)
-- Mobile browsers
-
-## 📄 License
-
-MIT License - feel free to use this design for your own projects!
+The code is MIT licensed. The assets under `public/assets` keep their own terms, listed above.
 
 ---
 
-**Built with ❤️ by Imam Bahy Putra Susetyo**
+Built by Imam Bahy Putra Susetyo
