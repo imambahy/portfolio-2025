@@ -435,7 +435,8 @@ button {
     right: 50%;
     bottom: 9rem;
     translate: 50% 0;
-    width: clamp(9rem, 42vw, 13rem);
+    /* also capped by the height, so on short screens it stays below the band */
+    width: clamp(6rem, min(42vw, 43svh - 9rem), 13rem);
   }
 
   .hear {
