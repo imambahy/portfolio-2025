@@ -501,6 +501,7 @@ export default function Walk() {
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
+        role="img"
         aria-label="The vinyl studio in first person"
       >
         <Suspense fallback={null}>
