@@ -62,7 +62,8 @@ function StudioLoader() {
         .timeline({ onComplete: () => setGone(true) })
         .to(n.current, { v: 100, duration: 0.35, ease: "power2.out", onUpdate: draw })
         .to(el.querySelector(".loader__count"), { yPercent: -40, autoAlpha: 0, duration: 0.5, ease: "power3.in" })
-        .to(el, still ? { autoAlpha: 0, duration: 0.3 } : { yPercent: -100, duration: 0.9, ease: "power4.inOut" }, "<0.15");
+        // wiped up with clip-path, not moved: a transform here is counted as a layout shift on this page
+        .fromTo(el, { clipPath: "inset(0% 0% 0% 0%)" }, still ? { clipPath: "inset(0% 0% 0% 0%)", autoAlpha: 0, duration: 0.3 } : { clipPath: "inset(0% 0% 100% 0%)", duration: 0.9, ease: "power4.inOut" }, "<0.15");
     }, 500);
     return () => window.clearTimeout(t);
   }, [done]);
