@@ -4,8 +4,9 @@ import { loadSpotify, type SpotifyController } from "../spotify";
 import type { Song } from "@/data/songs";
 
 // The song of the record on the turntable, through Spotify's embedded player, docked bottom right.
-// The player is made ahead of time, a couple of seconds after the room opens (with `preload`'s
-// track), so pressing play doesn't also build an iframe on that frame. A new record loads its
+// The player is made ahead of time, on the visitor's first click, tap or key in the room (with
+// `preload`'s track), so pressing play doesn't also build an iframe on that frame; not before, so
+// Spotify's cookies don't come with just opening the page. A new record loads its
 // track and plays it once (Spotify's play() always starts from the top, so it's sent once per
 // track); "Lift the needle" pauses.
 export default function NowPlaying({ song, preload, onStop }: { song: Song | null; preload: string; onStop: () => void }) {
@@ -30,7 +31,9 @@ export default function NowPlaying({ song, preload, onStop }: { song: Song | nul
 
   useEffect(() => {
     let cancelled = false;
-    const t = window.setTimeout(() => {
+    const FIRST = ["pointerdown", "keydown", "touchstart"] as const;
+    const make = () => {
+      FIRST.forEach((t) => window.removeEventListener(t, make));
       loadSpotify().then((api) => {
         if (cancelled || !host.current || ctrl.current) return;
         const el = document.createElement("div");
@@ -45,10 +48,11 @@ export default function NowPlaying({ song, preload, onStop }: { song: Song | nul
           });
         });
       });
-    }, 2000);
+    };
+    FIRST.forEach((t) => window.addEventListener(t, make, { passive: true }));
     return () => {
       cancelled = true;
-      window.clearTimeout(t);
+      FIRST.forEach((t) => window.removeEventListener(t, make));
     };
     // made once; `start` reads refs only
   }, []);
