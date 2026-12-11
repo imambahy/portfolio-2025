@@ -5,6 +5,7 @@ import { gsap, ScrollTrigger, SplitText, contextSoon } from "@/lib/gsap";
 import { loadSpotify, type SpotifyController } from "../spotify";
 import { STAGE_PLAYLIST_ID } from "@/data/songs";
 import type { Show } from "../stage/StageScene";
+import { afterIntro } from "@/lib/intro";
 
 // three.js loads once the stage is close, so the rest of the page stays light
 const StageScene = dynamic(() => import("../stage/StageScene"), { ssr: false });
@@ -38,6 +39,8 @@ export default function Stage() {
     const seen = new IntersectionObserver(([e]) => setActive(e.isIntersecting));
     soon.observe(el);
     seen.observe(el);
+    // or after the intro, in idle time, so the stage is built before the visitor scrolls to it
+    const cancelWarm = afterIntro(() => setNear(true));
 
     const q = gsap.utils.selector(el);
     const undo = contextSoon(() => {
@@ -73,6 +76,7 @@ export default function Stage() {
       );
     }, el);
     return () => {
+      cancelWarm();
       soon.disconnect();
       seen.disconnect();
       undo();

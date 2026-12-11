@@ -192,7 +192,8 @@ button {
   background: var(--foreground);
 }
 
-:root[data-intro="play"] .loader {
+:root[data-intro="play"] .loader,
+.loader--on {
   display: flex;
 }
 
@@ -1349,14 +1350,6 @@ button {
 
 .walk canvas {
   touch-action: none;
-}
-
-.walk__loading {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--paper);
 }
 
 /* the aim: a small dot that grows when it rests on a record */
