@@ -519,7 +519,9 @@ export default function StageScene({ show, progress, active }: { show: React.Ref
   return (
     <Canvas
       className="stage__canvas"
-      frameloop={active ? "always" : "never"}
+      // "demand" off screen still draws the first frame, so the shaders and the wall's texture are ready
+      // before the stage scrolls into view
+      frameloop={active ? "always" : "demand"}
       dpr={[1, maxDpr()]}
       camera={{ fov: 45, near: 0.1, far: 200, position: [0, 2.9, 21] }}
       gl={{ antialias: true }}
