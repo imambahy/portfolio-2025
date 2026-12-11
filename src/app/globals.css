@@ -1751,6 +1751,14 @@ body:has(.walk.is-cctv) .header {
   border-radius: 10px;
 }
 
+/* with a record's story open, the player moves left of it so it doesn't cover the story */
+@media (min-width: 900px) {
+  .story ~ .walk-player {
+    right: calc(min(32rem, 100%) + var(--gutter));
+    width: min(22rem, calc(100% - min(32rem, 100%) - 2 * var(--gutter)));
+  }
+}
+
 @media (max-width: 760px) {
   .walk__hud {
     top: 4.4rem;
