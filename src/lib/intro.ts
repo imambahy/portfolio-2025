@@ -13,12 +13,12 @@ export const introReady = new Promise<void>((resolve) => (open = resolve));
 export const openIntro = () => open();
 
 // Warms up what sits further down the page (the studio room, the exhibition's paintings) once the
-// intro has played (~4 s after the loader opens) and the browser is idle, so it's ready by the time
-// the visitor scrolls there. Returns a cancel function for effect cleanup.
-export const afterIntro = (fn: () => void) => {
+// intro has played (~4 s after the loader opens, or `delay` ms) and the browser is idle, so it's ready
+// by the time the visitor scrolls there. Returns a cancel function for effect cleanup.
+export const afterIntro = (fn: () => void, delay = 4000) => {
   let dead = false;
   const run = () => !dead && fn();
-  introReady.then(() => window.setTimeout(() => ("requestIdleCallback" in window ? requestIdleCallback(run) : run()), 4000));
+  introReady.then(() => window.setTimeout(() => ("requestIdleCallback" in window ? requestIdleCallback(run) : run()), delay));
   return () => {
     dead = true;
   };
