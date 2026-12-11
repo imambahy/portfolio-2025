@@ -1352,6 +1352,11 @@ button {
   touch-action: none;
 }
 
+/* most of this page's text is labels: at least 12px, so it stays legible on phones */
+.walk-page .label {
+  font-size: 0.75rem;
+}
+
 /* the aim: a small dot that grows when it rests on a record */
 .walk__dot {
   position: absolute;
