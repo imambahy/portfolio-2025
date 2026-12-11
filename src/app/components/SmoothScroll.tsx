@@ -1,12 +1,21 @@
 "use client";
-import { useEffect, useRef } from "react";
-import { ScrollSmoother, ScrollTrigger } from "@/lib/gsap";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { gsap, ScrollSmoother, ScrollTrigger } from "@/lib/gsap";
+
+// fired once a page that was opened at a section ("/#stack") has landed there (SectionLine waits for it)
+export const ARRIVED = "smooth-scroll:arrived";
 
 // ScrollSmoother around the page: native scroll, eased. Off for reduced motion and on touch
 // screens, where native momentum already feels right.
 export default function SmoothScroll({ children }: { children: React.ReactNode }) {
   const wrapper = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
+
+  // Opened at a section (the studio's door, "Back home"), the page stays hidden until it has landed
+  // there, then fades in, so the top of the page doesn't flash on the way
+  useLayoutEffect(() => {
+    if (window.location.hash && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) gsap.set(content.current, { autoAlpha: 0 });
+  }, []);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -45,19 +54,31 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     const target = window.location.hash ? document.querySelector(window.location.hash) : null;
     let tries = 0;
     let queued = 0;
+    let landed = 0;
+    const land = () => {
+      window.clearTimeout(landed);
+      landed = window.setTimeout(() => {
+        gsap.to(content.current, { autoAlpha: 1, duration: 0.45, ease: "power1.out" });
+        window.dispatchEvent(new Event(ARRIVED));
+      }, 150);
+    };
     const jump = () => {
       window.clearTimeout(queued);
       queued = window.setTimeout(() => {
-        if (target && tries++ < 3) smoother.scrollTo(target, false, "top top");
+        if (target && tries++ < 3) {
+          smoother.scrollTo(target, false, "top top");
+          land();
+        }
       }, 80);
     };
     if (target) {
       ScrollTrigger.addEventListener("refresh", jump);
       jump();
-    }
+    } else if (window.location.hash) land();
     const stop = window.setTimeout(() => ScrollTrigger.removeEventListener("refresh", jump), 1500);
     return () => {
       window.clearTimeout(queued);
+      window.clearTimeout(landed);
       window.clearTimeout(stop);
       ScrollTrigger.removeEventListener("refresh", jump);
       smoother.kill();
