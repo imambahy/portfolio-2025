@@ -529,6 +529,10 @@ button {
     background: linear-gradient(0deg, color-mix(in srgb, var(--paper) 94%, transparent) 0%, color-mix(in srgb, var(--paper) 80%, transparent) 60%, transparent 100%);
   }
 
+  :root[data-theme="negative"] .studio-preview__shade {
+    background: linear-gradient(0deg, color-mix(in srgb, var(--blue) 94%, transparent) 0%, color-mix(in srgb, var(--blue) 80%, transparent) 60%, transparent 100%);
+  }
+
   .studio-preview__caps {
     top: auto;
     bottom: 13rem;
