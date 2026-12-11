@@ -46,7 +46,9 @@ export default function PreviewScene({ progress, highlight, active }: { progress
     <Canvas
       className="studio-preview__canvas"
       shadows
-      frameloop={active ? "always" : "never"}
+      // "demand" off screen still draws the room once it's in, so the shaders are ready before it
+      // scrolls into view
+      frameloop={active ? "always" : "demand"}
       dpr={[1, maxDpr()]}
       camera={{ fov: 48, near: 0.05, far: 40, position: [2.4, 1.65, 0.9] }}
       gl={{ antialias: true }}

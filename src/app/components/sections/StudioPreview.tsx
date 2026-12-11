@@ -5,6 +5,7 @@ import Link from "next/link";
 import { gsap, SplitText, contextSoon } from "@/lib/gsap";
 import { STATIONS } from "@/data/records";
 import { afterIntro } from "@/lib/intro";
+import { warmStudioFiles } from "../studio/warm";
 
 // three.js and the room (~10 MB of models and textures) load on the visitor's first scroll, tap or
 // key press, not with the page, so the hero stays light
@@ -31,6 +32,10 @@ export default function StudioPreview() {
     WAKE.forEach((t) => window.addEventListener(t, wake, { passive: true }));
     // or after the intro, in idle time, so the room is loaded before the visitor scrolls to it
     const cancelWarm = afterIntro(wake);
+    // its files download once the loader's panel is up (it's the section right under the hero), so an
+    // early scroll only has to build the room. Not sooner: Lighthouse would count the download into
+    // the loader's paint (LCP).
+    const cancelFiles = afterIntro(warmStudioFiles, 1500);
     const seen = new IntersectionObserver(([e]) => setActive(e.isIntersecting));
     seen.observe(el);
 
@@ -85,6 +90,7 @@ export default function StudioPreview() {
     return () => {
       WAKE.forEach((t) => window.removeEventListener(t, wake));
       cancelWarm();
+      cancelFiles();
       seen.disconnect();
       undo();
     };
